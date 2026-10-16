@@ -1,5 +1,6 @@
 package gruvexp.tribes.commands
 
+import gruvexp.tribes.Claims
 import gruvexp.tribes.Main
 import gruvexp.tribes.Tribe
 import gruvexp.tribes.Tribes
@@ -62,6 +63,51 @@ class TribeCommand : CommandExecutor {
                         it.appendNewline()
                     }
                 }.build()
+            }
+
+            "chunk" -> {
+                p ?: return Component.text("Only players can run this command")
+                val tribe = Tribes.getTribe(p) ?: return Component.text("Please register your tribe before running this command", NamedTextColor.YELLOW)
+
+                if (args.size == 2) {
+                    return Component.text("Your tribe has a size of x chunks.").appendNewline()
+                        .append(Component.text("/tribe chunk claim", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
+                            .clickEvent(ClickEvent.runCommand("/tribe chunk claim"))
+                        ).append(Component.text(" to claim the chunk youre standing in")).appendNewline()
+                        .append(Component.text("/tribe chunk view", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
+                            .clickEvent(ClickEvent.runCommand("/tribe chunk view"))
+                        ).append(Component.text(" to visually see the borders of your tribe")).appendNewline()
+                        .append(Component.text("/tribe chunk sell", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
+                            .clickEvent(ClickEvent.runCommand("/tribe chunk sell"))
+                        ).append(Component.text(" to sell the chunk youre standing in")).appendNewline()
+                }
+                when (val oper = args[1]) {
+                    "claim" -> {
+                        Claims.getChunk(p.location)?.let {
+                            val owner = Tribes.getTribe(it.tribeId)
+                            return if (owner == tribe) Component.text("You already own this chunk!", NamedTextColor.YELLOW)
+                            else Component.text("This chunk is already claimed by ").append(owner?.displayName ?: Component.text("nobody"))
+                        }
+                        if (args.size == 3) {
+                            return Component.text("This chunk will cost a total of ")
+                                .append(Component.text("x kr (y kr distance, z kr total size)", NamedTextColor.GREEN)).appendNewline()
+                                .append(
+                                    Component.text("Click here", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
+                                        .clickEvent(ClickEvent.runCommand("/tribe chunk claim confirm"))
+                                )
+                                .append(Component.text(" to confirm the buy"))
+                        }
+                        return when (val oper = args[2]) {
+                            "confirm" -> Component.text("To be added. will check if the player has enough monni in inv (else give a poverty error), and then claim the chunk")
+                            else -> Component.text("invalid command argument '$oper'", NamedTextColor.RED)
+                                .append(Component.text(" Must be [confirm] (will prob add more subcommands like claim price, that shows the prices)", NamedTextColor.YELLOW))
+                        }
+                    }
+                    "view" -> return Component.text("This subcommand hasnt been added yet", NamedTextColor.YELLOW)
+                    "sell" -> return Component.text("This subcommand hasnt been added yet", NamedTextColor.YELLOW)
+                    else -> return Component.text("invalid command argument '$oper'", NamedTextColor.RED)
+                        .append(Component.text(" Must be [claim|view|sell]", NamedTextColor.YELLOW))
+                }
             }
 
             "create", "init" -> { // create <color> <displayName>
