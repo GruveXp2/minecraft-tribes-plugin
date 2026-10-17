@@ -72,7 +72,7 @@ class TribeCommand : CommandExecutor {
                 p ?: return Component.text("Only players can run this command")
                 val tribe = Tribes.getTribe(p) ?: return Component.text("Please register your tribe before running this command", NamedTextColor.YELLOW)
 
-                if (args.size == 2) {
+                if (args.size == 1) {
                     return Component.text("Your tribe has a size of x chunks.").appendNewline()
                         .append(Component.text("/tribe chunk claim", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
                             .clickEvent(ClickEvent.runCommand("/tribe chunk claim"))
@@ -80,6 +80,9 @@ class TribeCommand : CommandExecutor {
                         .append(Component.text("/tribe chunk view", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
                             .clickEvent(ClickEvent.runCommand("/tribe chunk view"))
                         ).append(Component.text(" to visually see the borders of your tribe")).appendNewline()
+                        .append(Component.text("/tribe chunk buy", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
+                            .clickEvent(ClickEvent.runCommand("/tribe chunk buy"))
+                        ).append(Component.text(" to buy the chunk youre standing in from another player")).appendNewline()
                         .append(Component.text("/tribe chunk sell", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
                             .clickEvent(ClickEvent.runCommand("/tribe chunk sell"))
                         ).append(Component.text(" to sell the chunk youre standing in")).appendNewline()
@@ -107,9 +110,10 @@ class TribeCommand : CommandExecutor {
                         }
                     }
                     "view" -> return Component.text("This subcommand hasnt been added yet", NamedTextColor.YELLOW)
+                    "buy" -> return Component.text("This subcommand hasnt been added yet", NamedTextColor.YELLOW)
                     "sell" -> return Component.text("This subcommand hasnt been added yet", NamedTextColor.YELLOW)
                     else -> return Component.text("invalid command argument '$oper'", NamedTextColor.RED)
-                        .append(Component.text(" Must be [claim|view|sell]", NamedTextColor.YELLOW))
+                        .append(Component.text(" Must be [claim|view|buy|sell]", NamedTextColor.YELLOW))
                 }
             }
 
