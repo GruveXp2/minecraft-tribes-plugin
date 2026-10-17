@@ -31,7 +31,10 @@ class TribeCommand : CommandExecutor {
 
         if (args.isEmpty()) return Component.empty()
             .append(Component.text("Welcome to the Tribes server!\n", NamedTextColor.GREEN, TextDecoration.BOLD))
-            .append(Component.text("- Run /tribe create to create your tribe\n"))
+            .append(Component.text("- Run "))
+            .append(Component.text("/tribe create", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
+                .clickEvent(ClickEvent.runCommand("/tribe create")))
+            .append(Component.text(" to create your tribe\n"))
             .append(Component.text("- Run "))
             .append(Component.text("/tribe stats", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
                 .clickEvent(ClickEvent.runCommand("/tribe stats")))
