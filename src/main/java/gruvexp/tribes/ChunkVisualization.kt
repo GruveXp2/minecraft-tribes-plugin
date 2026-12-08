@@ -36,8 +36,8 @@ class ChunkVisualization(val uuid: UUID) {
                 if (verticalLines[y][d]) {
                     p.spawnParticle(
                         Particle.DUST,
-                        p.world.getBlockAt(originX, playerOriginY + y + 1, originZ)
-                            .getRelative(rotatedDir, d).location
+                        p.world.getBlockAt(originX, playerOriginY + y, originZ)
+                            .getRelative(rotatedDir, d + 1).location
                             .apply { add(0.0, tick % 20 / 20.0, 0.0) },
                         1,
                         0.0,
