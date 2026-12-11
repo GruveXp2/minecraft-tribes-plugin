@@ -15,7 +15,6 @@ object Tribes {
     @JvmField
     var friendlyFire: Boolean = false
     private var tribes = HashMap<UUID, Tribe>()
-    private var playerTribes = mutableMapOf<Player, Tribe>()
     private val tribeIds = mutableMapOf<String, Tribe>()
     @JvmStatic
     var kromerPool: Int = 0
@@ -24,7 +23,6 @@ object Tribes {
     @JvmStatic
     fun addTribe(p: Player, tribe: Tribe) {
         tribes[tribe.playerId] = tribe
-        playerTribes[p] = tribe
     }
 
     @JvmStatic
@@ -38,7 +36,7 @@ object Tribes {
     }
 
     fun getTribe(p: Player): Tribe? {
-        return playerTribes[p]
+        return tribes[p.uniqueId]
     }
 
     @JvmStatic
