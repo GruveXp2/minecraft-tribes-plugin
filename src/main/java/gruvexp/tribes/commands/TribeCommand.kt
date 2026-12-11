@@ -89,12 +89,13 @@ class TribeCommand : CommandExecutor {
                 }
                 when (val oper = args[1]) {
                     "claim" -> {
+                        val tribe = Tribes.getTribe(p) ?: return Component.text("You need to create a tribe to be able to claim")
                         Claims.getChunk(p.location)?.let {
                             val owner = Tribes.getTribe(it.tribeId)
                             return if (owner == tribe) Component.text("You already own this chunk!", NamedTextColor.YELLOW)
                             else Component.text("This chunk is already claimed by ").append(owner?.displayName ?: Component.text("nobody"))
                         }
-                        if (args.size == 3) {
+                        if (args.size == 2) {
                             return Component.text("This chunk will cost a total of ")
                                 .append(Component.text("x kr (y kr distance, z kr total size)", NamedTextColor.GREEN)).appendNewline()
                                 .append(
@@ -103,9 +104,13 @@ class TribeCommand : CommandExecutor {
                                 )
                                 .append(Component.text(" to confirm the buy"))
                         }
-                        return when (val oper = args[2]) {
-                            "confirm" -> Component.text("To be added. will check if the player has enough monni in inv (else give a poverty error), and then claim the chunk")
-                            else -> Component.text("invalid command argument '$oper'", NamedTextColor.RED)
+                        return when (val claimOper = args[2]) {
+                            "confirm" -> {
+                                val success = Claims.claimChunk(Chunk.getChunkKey(p.location), tribe)
+                                if (success) Component.text("WIP. will check if the player has enough monni in inv (else give a poverty error), and then claim the chunk")
+                                else Component.text("Cant claim this chunk, its already claimed")
+                            }
+                            else -> Component.text("invalid command argument '$claimOper'", NamedTextColor.RED)
                                 .append(Component.text(" Must be [confirm] (will prob add more subcommands like claim price, that shows the prices)", NamedTextColor.YELLOW))
                         }
                     }
