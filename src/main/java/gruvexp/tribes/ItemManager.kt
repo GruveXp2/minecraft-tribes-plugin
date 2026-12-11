@@ -10,8 +10,7 @@ import org.bukkit.inventory.ShapelessRecipe
 import org.bukkit.inventory.meta.SkullMeta
 import org.bukkit.persistence.PersistentDataType
 
-object ItemManager {
-    // recipes og items
+object ItemManager { // items and recipes
     val playerCoins = mutableMapOf<Tribe, Map<Coin, ItemStack>>()
     val poolCoins = Coin.entries.associateWith { it.getItem(null) }
     private val tribesThatRegisteredRecipes = mutableSetOf<Tribe>()
@@ -44,7 +43,7 @@ object ItemManager {
         val item = ItemStack(Material.PLAYER_HEAD)
         val itemMeta = checkNotNull(item.itemMeta as SkullMeta)
         itemMeta.persistentDataContainer.set(
-            NamespacedKey(Main.getPlugin(), "uuid"),
+            NamespacedKey(Main.plugin, "uuid"),
             PersistentDataType.STRING,
             p.uniqueId.toString()
         )
@@ -69,55 +68,52 @@ object ItemManager {
         val coins = playerCoins[tribe]!!
 
         val copperToIron =
-            ShapelessRecipe(NamespacedKey(Main.getPlugin(), "${tribe.playerId}_CopperIronRecipe"), coins[Coin.IRON]!!)
+            ShapelessRecipe(NamespacedKey(Main.plugin, "${tribe.playerId}_CopperIronRecipe"), coins[Coin.IRON]!!)
         copperToIron.addIngredient(8, coins[Coin.COPPER]!!)
         Bukkit.addRecipe(copperToIron)
 
         //p.discoverRecipe(copperToIron.getKey());
         val ironToGold =
-            ShapelessRecipe(NamespacedKey(Main.getPlugin(), "${tribe.playerId}_IronGoldRecipe"), coins[Coin.GOLD]!!)
+            ShapelessRecipe(NamespacedKey(Main.plugin, "${tribe.playerId}_IronGoldRecipe"), coins[Coin.GOLD]!!)
         ironToGold.addIngredient(8, coins[Coin.IRON]!!)
         Bukkit.addRecipe(ironToGold)
 
         //p.discoverRecipe(ironToGold.getKey());
         val goldToDiamond =
-            ShapelessRecipe(NamespacedKey(Main.getPlugin(), "${tribe.playerId}_GoldDiamondRecipe"), coins[Coin.DIAMOND]!!)
+            ShapelessRecipe(NamespacedKey(Main.plugin, "${tribe.playerId}_GoldDiamondRecipe"), coins[Coin.DIAMOND]!!)
         goldToDiamond.addIngredient(8, coins[Coin.GOLD]!!)
         Bukkit.addRecipe(goldToDiamond)
 
         //p.discoverRecipe(goldToDiamond.getKey());
-        val diamondToNetherite = ShapelessRecipe(
-            NamespacedKey(Main.getPlugin(), "${tribe.playerId}_DiamondNetheriteRecipe"),
-            coins.get(Coin.NETHERITE)!!
-        )
+        val diamondToNetherite = ShapelessRecipe(NamespacedKey(Main.plugin, "${tribe.playerId}_DiamondNetheriteRecipe"), coins[Coin.NETHERITE]!!)
         diamondToNetherite.addIngredient(8, coins[Coin.DIAMOND]!!)
         Bukkit.addRecipe(diamondToNetherite)
 
         //p.discoverRecipe(diamondToNetherite.getKey());
         coins[Coin.COPPER]!!.amount = 8
         val ironToCopper =
-            ShapelessRecipe(NamespacedKey(Main.getPlugin(), "${tribe.playerId}_IronCopperRecipe"), coins[Coin.COPPER]!!)
+            ShapelessRecipe(NamespacedKey(Main.plugin, "${tribe.playerId}_IronCopperRecipe"), coins[Coin.COPPER]!!)
         ironToCopper.addIngredient(1, coins[Coin.IRON]!!)
         Bukkit.addRecipe(ironToCopper)
 
         //p.discoverRecipe(ironToCopper.getKey());
         coins[Coin.IRON]!!.amount = 8
         val goldToIron =
-            ShapelessRecipe(NamespacedKey(Main.getPlugin(), "${tribe.playerId}_GoldIronRecipe"), coins[Coin.IRON]!!)
+            ShapelessRecipe(NamespacedKey(Main.plugin, "${tribe.playerId}_GoldIronRecipe"), coins[Coin.IRON]!!)
         goldToIron.addIngredient(1, coins[Coin.GOLD]!!)
         Bukkit.addRecipe(goldToIron)
 
         //p.discoverRecipe(goldToIron.getKey());
         coins[Coin.GOLD]!!.amount = 8
         val diamondToGold =
-            ShapelessRecipe(NamespacedKey(Main.getPlugin(), "${tribe.playerId}_DiamondGoldRecipe"), coins[Coin.GOLD]!!)
+            ShapelessRecipe(NamespacedKey(Main.plugin, "${tribe.playerId}_DiamondGoldRecipe"), coins[Coin.GOLD]!!)
         diamondToGold.addIngredient(1, coins[Coin.DIAMOND]!!)
         Bukkit.addRecipe(diamondToGold)
 
         //p.discoverRecipe(diamondToGold.getKey());
-        Bukkit.addRecipe(
+        Bukkit.addRecipe( //TODO: make list of shapelkessrecipes and then add them in a loop
             ShapelessRecipe(
-                NamespacedKey(Main.getPlugin(), "${tribe.playerId}_NetheriteGoldRecipe"),
+                NamespacedKey(Main.plugin, "${tribe.playerId}_NetheriteGoldRecipe"),
                 coins[Coin.DIAMOND]!!.apply { amount = 8 }
             ).apply { addIngredient(1, coins[Coin.NETHERITE]!!) }
         )

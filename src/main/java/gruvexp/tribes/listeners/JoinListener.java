@@ -17,7 +17,7 @@ public class JoinListener implements Listener {
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
-        p.setOp(Main.WORLD.getName().equals(Main.testWorldName)); // if your in the testing world then you get free admin to test features
+        p.setOp(Main.WORLD.getName().equals(Main.TESTWORLD_NAME)); // if your in the testing world then you get free admin to test features
         UUID playerID = p.getUniqueId();
         Tribe tribe = Tribes.getTribe(playerID);
         if (tribe == null) {
@@ -30,7 +30,7 @@ public class JoinListener implements Listener {
         p.setInvulnerable(true);
         // DEBUG
         if (p.getName().equals("GruveXp")) {
-            Main.gruveXp = p;
+            Main.Companion.setGruveXp(p);
             /*if (Main.WORLD.getName().equals(Main.testWorldName)) {
 
             }*/
@@ -42,6 +42,6 @@ public class JoinListener implements Listener {
             public void run() {
                 p.setInvulnerable(false);
             }
-        }.runTaskLater(Main.getPlugin(), 100);
+        }.runTaskLater(Main.Companion.getPlugin(), 100);
     }
 }

@@ -29,7 +29,7 @@ enum class Coin(val itemModel: String, val value: Int, val textColor: TextColor)
             )
             editMeta {
                 it.persistentDataContainer.set(
-                    NamespacedKey(Main.getPlugin(), "owner"),
+                    NamespacedKey(Main.plugin, "owner"),
                     PersistentDataType.STRING,
                     tribe?.playerId?.toString() ?: KROMER_POOL_ID
                 )

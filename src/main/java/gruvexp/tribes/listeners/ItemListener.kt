@@ -115,7 +115,7 @@ class ItemListener : Listener {
             if (lore != null) {
                 val kromers = Coin.toKromer(itemStack)
                 val prevPlayerIdStr = meta.persistentDataContainer
-                    .get(NamespacedKey(Main.getPlugin(), "owner"), PersistentDataType.STRING)
+                    .get(NamespacedKey(Main.plugin, "owner"), PersistentDataType.STRING)
                 if (prevPlayerIdStr == Coin.KROMER_POOL_ID) {
                     Tribes.addKromersToPool(-kromers)
                     Tribes.debugMessage("transfered " + kromers + " kromers: pool -> " + pickupingTribe.name)
@@ -131,7 +131,7 @@ class ItemListener : Listener {
                 }
                 lore[lore.size - 1] = pickupingTribe.displayName
                 meta.persistentDataContainer.set(
-                    NamespacedKey(Main.getPlugin(), "owner"),
+                    NamespacedKey(Main.plugin, "owner"),
                     PersistentDataType.STRING,
                     pickupingTribe.playerId.toString()
                 )
@@ -140,7 +140,7 @@ class ItemListener : Listener {
             }
         } else { // player head
             meta.persistentDataContainer.set(
-                NamespacedKey(Main.getPlugin(), "owner"),
+                NamespacedKey(Main.plugin, "owner"),
                 PersistentDataType.STRING,
                 pickupingTribe.playerId.toString()
             )
@@ -163,7 +163,7 @@ class ItemListener : Listener {
                 e.isCancelled = true
                 //String playerName = PlainTextComponentSerializer.plainText().serialize(lore.get(lore.size() - 1)); // andre linje i loren er eieren av coinsene
                 val playerIDStr = meta.persistentDataContainer
-                    .get(NamespacedKey(Main.getPlugin(), "owner"), PersistentDataType.STRING)
+                    .get(NamespacedKey(Main.plugin, "owner"), PersistentDataType.STRING)
                 if (playerIDStr == null) return
                 val playerID: UUID = getUUIDFromCoinItem(playerIDStr, lore)
                 val p = Bukkit.getPlayer(playerID)
@@ -176,7 +176,7 @@ class ItemListener : Listener {
         } else if (type == Material.PLAYER_HEAD) { // player head
             e.isCancelled = true // player heads kanke ødlegges uansett hva
             val ownerIDStr = meta.persistentDataContainer
-                .get(NamespacedKey(Main.getPlugin(), "owner"), PersistentDataType.STRING)
+                .get(NamespacedKey(Main.plugin, "owner"), PersistentDataType.STRING)
             if (ownerIDStr == null) return
             val ownerID = UUID.fromString(ownerIDStr)
             val p = Bukkit.getPlayer(ownerID)

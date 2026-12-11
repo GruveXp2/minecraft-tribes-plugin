@@ -24,7 +24,7 @@ class JavaCommand : CommandExecutor {
             val oper = args[0]
             when (oper) {
                 "hack", "hacc" -> {
-                    require((p.name == "GruveXp" || p.name == "ColinStorm" || sender is ConsoleCommandSender) || Main.WORLD.name == Main.testWorldName) { "Admin abuse can only be performed by admins" }
+                    require((p.name == "GruveXp" || p.name == "ColinStorm" || sender is ConsoleCommandSender) || Main.WORLD.name == Main.TESTWORLD_NAME) { "Admin abuse can only be performed by admins" }
                     require(args.size != 1) { "Error: missing argument <hack> (/java hack)" }
                     val hack = args[1]
                     when (hack) {
@@ -48,7 +48,7 @@ class JavaCommand : CommandExecutor {
                             val Δkr: Int
                             try {
                                 Δkr = args[3].toInt()
-                            } catch (e: NumberFormatException) {
+                            } catch (_: NumberFormatException) {
                                 throw IllegalArgumentException("\"${args[3]}\" is not a number!")
                             }
                             tribe.addKromers(Δkr)

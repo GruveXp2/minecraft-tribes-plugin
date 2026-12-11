@@ -1,154 +1,158 @@
-package gruvexp.tribes;
+package gruvexp.tribes
 
-import gruvexp.tribes.commands.*;
-import gruvexp.tribes.listeners.*;
-import gruvexp.tribes.secrets.Secrets;
-import gruvexp.tribes.tasks.NetherEndCooldown;
-import org.bukkit.Bukkit;
-import org.bukkit.World;
-import org.bukkit.command.ConsoleCommandSender;
-import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
+import gruvexp.tribes.ItemManager.registerCoinItems
+import gruvexp.tribes.Tribes.loadData
+import gruvexp.tribes.Tribes.saveData
+import gruvexp.tribes.commands.JavaCommand
+import gruvexp.tribes.commands.TribeCommand
+import gruvexp.tribes.commands.TribeTabCompletion
+import gruvexp.tribes.listeners.*
+import gruvexp.tribes.secrets.Secrets
+import gruvexp.tribes.tasks.NetherEndCooldown
+import org.bukkit.Bukkit
+import org.bukkit.World
+import org.bukkit.command.ConsoleCommandSender
+import org.bukkit.entity.Player
+import org.bukkit.plugin.java.JavaPlugin
+import java.io.*
+import java.net.ServerSocket
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
-import java.io.*;
-import java.net.ServerSocket;
-import java.net.Socket;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-
-public final class Main extends JavaPlugin {
-
-    private static Main plugin;
-    public static World WORLD;
-    public static final String testWorldName = "Tribes test server";
-    public static final String worldName = "Tribes";
-    private static final int PORT = 25566; // port used to communicate with the discord bot
-    public static final String VERSION = "2024.08.19";
-    public static String dataPath;
-    public static Player gruveXp;
-
+class Main : JavaPlugin() {
     /**
-     * <strong>Hoi</strong><br>
+     * **Hoi**<br></br>
      * Welcome to my java plugin, this plugin is used for my SPM
-     * <p>It has custom blocks (like altar of revival), a coin currency system, many tribes with multiple players in them, and more</p>
-     * */
-
-    @Override
-    public void onEnable() {
-        // Plugin startup logic
-        getServer().getPluginManager().registerEvents(new DeathListener(), this);
-        getServer().getPluginManager().registerEvents(new JoinListener(), this);
-        getServer().getPluginManager().registerEvents(new LeaveListener(), this);
-        getServer().getPluginManager().registerEvents(new PlayerHitPlayerListener(), this);
-        getServer().getPluginManager().registerEvents(new ItemListener(), this);
-        getServer().getPluginManager().registerEvents(new BlockInteractListener(), this);
-        getServer().getPluginManager().registerEvents(new RightClickEntityListener(), this);
-        getCommand("tribe").setExecutor(new TribeCommand());
-        getCommand("tribe").setTabCompleter(new TribeTabCompletion());
-        getCommand("java").setExecutor(new JavaCommand());
-        plugin = this;
-        WORLD = Bukkit.getWorld(worldName);
-        dataPath = Secrets.SERVER_PATH + worldName + "\\plugin data\\tribes.json";
-        if (WORLD == null) {
-            WORLD = Bukkit.getWorld(testWorldName);
-            getLogger().info("Cant load world \"" + worldName + "\", loading testworld instead");
-            dataPath = Secrets.SERVER_PATH + testWorldName + "\\plugin data\\tribes.json";
+     * 
+     * It has custom blocks (like coin generators), a coin currency system, each player is a tribe that can claim chunks, and more
+     */
+    override fun onEnable() {
+        server.pluginManager.registerEvents(DeathListener(), this)
+        server.pluginManager.registerEvents(JoinListener(), this)
+        server.pluginManager.registerEvents(LeaveListener(), this)
+        server.pluginManager.registerEvents(PlayerHitPlayerListener(), this)
+        server.pluginManager.registerEvents(ItemListener(), this)
+        server.pluginManager.registerEvents(BlockInteractListener(), this)
+        server.pluginManager.registerEvents(RightClickEntityListener(), this)
+        getCommand("tribe")!!.setExecutor(TribeCommand())
+        getCommand("tribe")!!.tabCompleter = TribeTabCompletion()
+        getCommand("java")!!.setExecutor(JavaCommand())
+        plugin = this
+        WORLD = Bukkit.getWorld(WORLD_NAME) ?: run {
+            logger.info("Cant load world '$WORLD_NAME', loading testworld instead")
+            Companion.dataPath = "${Secrets.SERVER_PATH}$TESTWORLD_NAME\\plugin data\\tribes.json"
+            Bukkit.getWorld(TESTWORLD_NAME) ?: error("Neither '$WORLD_NAME' or '$TESTWORLD_NAME' could be loaded")
         }
-        Tribes.loadData(); // loading json data
-        ItemManager.registerCoinItems(); // register coin items for all members from the json file
-        if (WORLD.getTime() < 41*24000) {
-            new NetherEndCooldown().runTaskTimer(this, 0L, 24000L);
+        loadData() // loading json data
+        registerCoinItems() // register coin items for all members from the json file
+        if (WORLD.time < 41 * 24000) {
+            NetherEndCooldown().runTaskTimer(this, 0L, 24000L)
         }
-        getLogger().info("Tribe Plugin v" + VERSION + " successfully loaded");
-        new Thread(this::startSocketServer).start(); // start the server in a new thread to avoid blocking the main thread
+        logger.info("Tribe Plugin v$VERSION successfully loaded")
+        Thread { this.startSocketServer() }.start() // start the server in a new thread to avoid blocking the main thread
     }
 
-    @Override
-    public void onDisable() {
-        Tribes.saveData();
-        // Plugin shutdown logic
+    override fun onDisable() {
+        saveData()
     }
 
-    public static Main getPlugin() {
-        return plugin;
-    }
+    private fun startSocketServer() {
+        try {
+            ServerSocket(PORT).use { serverSocket ->
+                logger.info("Server listening on port $PORT")
+                while (true) {
+                    try {
+                        serverSocket.accept().use { clientSocket ->
+                            BufferedReader(InputStreamReader(clientSocket.getInputStream())).use { input ->
+                                BufferedWriter(OutputStreamWriter(clientSocket.getOutputStream())).use { output ->
+                                    val command = input.readLine()
+                                    if (command == null || command.trim { it <= ' ' }.isEmpty()) return
+                                    if (command.startsWith("@")) { // a request to the plugin to perform something
+                                        if (command == "@ping") { // the discord bot pinged the plugin
+                                            output.write("Tribes: ${Bukkit.getOnlinePlayers().size} online") // return info about the server (how many players online etc)
+                                            output.newLine()
+                                            output.flush()
+                                        }
+                                    } else { // a minecraft command
+                                        val latch = CountDownLatch(1)
+                                        Bukkit.getScheduler().runTask(
+                                            this,
+                                            Runnable { // schedule the command execution on the main thread
+                                                try {
+                                                    // execute the command on the server console
+                                                    val console = Bukkit.getServer().consoleSender
+                                                    val result = executeCommand(console, command)
 
-    private void startSocketServer() {
-        try (ServerSocket serverSocket = new ServerSocket(PORT)) {
-            getLogger().info("Server listening on port " + PORT);
+                                                    synchronized(output) {
+                                                        try {
+                                                            // send result back to the dc bot
+                                                            output.write(result)
+                                                            output.newLine()
+                                                            output.flush()
+                                                        } catch (e: IOException) {
+                                                            logger.severe("Error sending result to client: ${e.message}")
+                                                        }
+                                                    }
+                                                } finally {
+                                                    latch.countDown() // signal that the task is complete
+                                                }
+                                            })
 
-            while (true) {
-                try (Socket clientSocket = serverSocket.accept();
-                    BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-                    BufferedWriter out = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()))) {
-
-                    String command = in.readLine();
-                    if (command == null || command.trim().isEmpty()) return;
-                    if (command.startsWith("@")) { // a request to the plugin to perform something
-                        if (command.equals("@ping")) { // the discord bot pinged the plugin
-                            out.write("Tribes: " + Bukkit.getOnlinePlayers().size() + " online"); // return info about the server (how many players online etc)
-                            out.newLine();
-                            out.flush();
-                        }
-                    } else { // a minecraft command
-                        CountDownLatch latch = new CountDownLatch(1);
-                        Bukkit.getScheduler().runTask(this, () -> { // schedule the command execution on the main thread
-                            try {
-                                // execute the command on the server console
-                                ConsoleCommandSender console = Bukkit.getServer().getConsoleSender();
-                                String result = executeCommand(console, command);
-
-                                synchronized (out) {
-                                    try {
-                                        // send the result back to the dc bot
-                                        out.write(result);
-                                        out.newLine();
-                                        out.flush();
-                                    } catch (IOException e) {
-                                        getLogger().severe("Error sending result to client: " + e.getMessage());
+                                        try {
+                                            latch.await(
+                                                1,
+                                                TimeUnit.SECONDS
+                                            ) // if the server lags so much it takes over a second to run the command, then it will quit waiting
+                                        } catch (e: InterruptedException) {
+                                            logger.severe("Waiting for task completion interrupted: ${e.message}")
+                                        }
                                     }
                                 }
-                            } finally {
-                                latch.countDown(); // signal that the task is complete
                             }
-                        });
-
-                        try {
-                            latch.await(1, TimeUnit.SECONDS); // if the server lags so much it takes over a second to run the command, then it will quit waiting
-                        } catch (InterruptedException e) {
-                            getLogger().severe("Waiting for task completion interrupted: " + e.getMessage());
                         }
+                    } catch (e: IOException) {
+                        logger.severe("Error handling client: ${e.message}")
                     }
-                } catch (IOException e) {
-                    getLogger().severe("Error handling client: " + e.getMessage());
                 }
             }
-        } catch (IOException e) {
-            getLogger().severe("Could not listen on port " + PORT);
-            e.printStackTrace();
+        } catch (e: IOException) {
+            logger.severe("Could not listen on port $PORT")
+            e.printStackTrace()
         }
     }
 
-    private String executeCommand(ConsoleCommandSender console, String command) {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        PrintStream originalOut = System.out;
+    private fun executeCommand(console: ConsoleCommandSender, command: String): String {
+        val baos = ByteArrayOutputStream()
+        val originalOut = System.out
 
         try {
             // redirect system output to capture command result (so if someone did a syntax error, they will know about it)
-            System.setOut(new PrintStream(baos));
+            System.setOut(PrintStream(baos))
 
             // run the command
-            Bukkit.dispatchCommand(console, command);
-            Bukkit.getLogger().info(baos.toString().trim());
+            Bukkit.dispatchCommand(console, command)
+            logger.info(baos.toString().trim { it <= ' ' })
 
             // restore original system output
-            System.setOut(originalOut);
+            System.setOut(originalOut)
 
             // return the output (the output of the command)
-            return baos.toString().trim();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return "Error capturing command output: " + e.getMessage();
+            return baos.toString().trim { it <= ' ' }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return "Error capturing command output: ${e.message}"
         }
+    }
+
+    companion object {
+        lateinit var plugin: Main
+            private set
+        lateinit var WORLD: World
+        const val TESTWORLD_NAME: String = "Tribes test server"
+        const val WORLD_NAME: String = "Tribes"
+        private const val PORT = 25566 // port used to communicate with the discord bot
+        const val VERSION: String = "2024.08.19"
+        var dataPath: String = "${Secrets.SERVER_PATH}$WORLD_NAME\\plugin data\\tribes.json"
+        var gruveXp: Player? = null
     }
 }
