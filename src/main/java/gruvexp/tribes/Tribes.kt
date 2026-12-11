@@ -62,8 +62,8 @@ object Tribes {
 
     @JvmStatic
     fun debugMessage(message: String?) { // used 4 debugging stuff by printing it in the chat
-        messagePlayers(ChatColor.GRAY.toString() + "[DEBUG]: " + message)
-        Bukkit.getLogger().info("[DEBUG]: " + message)
+        messagePlayers("${ChatColor.GRAY}[DEBUG]: $message")
+        Main.plugin.logger.info("[DEBUG]: $message")
     }
 
     @JvmStatic
@@ -78,9 +78,9 @@ object Tribes {
         }
         // {kromerPool: 69, tribes: {}}
         val data = HashMap<String?, Any?>(2)
-        data.put("kromerPool", kromerPool)
-        data.put("friendlyFire", friendlyFire)
-        data.put("tribes", tribes)
+        data["kromerPool"] = kromerPool
+        data["friendlyFire"] = friendlyFire
+        data["tribes"] = tribes
 
         val mapper = ObjectMapper()
         try {
@@ -95,27 +95,26 @@ object Tribes {
 
     @JvmStatic
     fun loadData() {
-        // setter gamerules
-        Main.WORLD.setGameRule<Boolean?>(GameRule.DO_DAYLIGHT_CYCLE, true)
-        Main.WORLD.setGameRule<Boolean?>(GameRule.DO_TILE_DROPS, true)
-        Main.WORLD.setGameRule<Boolean?>(GameRule.DO_MOB_LOOT, true)
-        Main.WORLD.setGameRule<Boolean?>(GameRule.DO_MOB_SPAWNING, true)
-        Main.WORLD.setGameRule<Boolean?>(GameRule.DO_ENTITY_DROPS, true)
-        Main.WORLD.setGameRule<Boolean?>(GameRule.FALL_DAMAGE, true)
-        Main.WORLD.setGameRule<Int?>(GameRule.RANDOM_TICK_SPEED, 3)
-        Main.WORLD.setDifficulty(Difficulty.HARD)
+        Main.WORLD.setGameRule(GameRules.ADVANCE_TIME, true)
+        Main.WORLD.setGameRule(GameRules.BLOCK_DROPS, true)
+        Main.WORLD.setGameRule(GameRules.MOB_DROPS, true)
+        Main.WORLD.setGameRule(GameRules.SPAWN_MOBS, true)
+        Main.WORLD.setGameRule(GameRules.ENTITY_DROPS, true)
+        Main.WORLD.setGameRule(GameRules.FALL_DAMAGE, true)
+        Main.WORLD.setGameRule(GameRules.RANDOM_TICK_SPEED, 3)
+        Main.WORLD.difficulty = Difficulty.HARD
         val mapper = ObjectMapper()
         try {
             val file = File(Main.dataPath)
             val jsonData = mapper.readValue<JsonData>(file, object : TypeReference<JsonData?>() {
                 // JsonData er wrapper class, som wrapper alle variablene i en class så går jackson fortere og lettere
             })
-            kromerPool = jsonData.getKromerPool()
+            kromerPool = jsonData.kromerPool
             friendlyFire = jsonData.friendlyFire()
-            tribes = jsonData.getTribes()
-            Bukkit.getLogger().info("Successfully loaded " + tribes.size + " tribes")
+            tribes = jsonData.tribes
+            Main.plugin.logger.info("Successfully loaded ${tribes.size} tribes")
         } catch (e: IOException) {
-            Bukkit.getLogger().warning("Error occurred while loading JSON data:")
+            Main.plugin.logger.warning("Error occurred while loading JSON data:")
             e.printStackTrace()
         }
     }
