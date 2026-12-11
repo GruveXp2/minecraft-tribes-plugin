@@ -6,9 +6,10 @@ import org.bukkit.Color
 import org.bukkit.Particle
 import org.bukkit.block.Block
 import org.bukkit.block.BlockFace
+import org.bukkit.scheduler.BukkitRunnable
 import java.util.*
 
-class ChunkVisualization(val uuid: UUID) {
+class ChunkVisualization(val uuid: UUID) : BukkitRunnable() {
     var p = Bukkit.getPlayer(uuid)!!
     var chunk = p.location.chunk
 
@@ -19,20 +20,22 @@ class ChunkVisualization(val uuid: UUID) {
     var playerOriginY: Int = p.location.blockY - 8
     var tick = 0
 
-    // move stuff into bukkittask?? or make it into actual bukkittask?
-
     fun tick() { // every couple of ticks
-        tick++
         (longitudePlanes.values + latitudePlanes.values).forEach { it.tick() }
     }
 
     fun update() { // called every 2s
         chunk = p.location.chunk
         playerOriginY = p.location.blockY - 8
-        // remove/add planes if stuff changed, this can happen if player fex moves. alsi it.update since recalcing the blocks to see where the lines draw
-
-        val updatedLongitudeChunks = (-1..1).flatMap {z -> (0..1).map { x -> p.world.getChunkAt(chunk.x + x, chunk.z + z) } }
-        val updatedLatitudeChunks = (-1..1).flatMap {x -> (0..1).map { z -> p.world.getChunkAt(chunk.x + x, chunk.z + z) } }
+        //                                                                                                                                    ||
+        val updatedLongitudeChunks = (-1..1).flatMap {z -> (0..1).mapNotNull { x -> // middle and top&bottom chunk, each sideplane:  ||
+            if (Claims.getChunk(chunk.x + x, chunk.z + z)?.tribeId != Claims.getChunk(chunk.x + x - 1, chunk.z + z)?.tribeId) //          ||
+                p.world.getChunkAt(chunk.x + x, chunk.z + z) else null
+        } }
+        val updatedLatitudeChunks = (-1..1).flatMap {x -> (0..1).mapNotNull { z -> // middle and left&right chunk, each top&bottom (like this: = = =)
+            if (Claims.getChunk(chunk.x + x, chunk.z + z)?.tribeId != Claims.getChunk(chunk.x + x, chunk.z + z - 1)?.tribeId)
+                p.world.getChunkAt(chunk.x + x, chunk.z + z) else null
+        } }
         longitudePlanes.keys.retainAll { it in updatedLongitudeChunks }
         updatedLongitudeChunks.forEach { longitudePlanes.getOrPut(it) { ChunkBorderVisualization(it, false) } }
         latitudePlanes.keys.retainAll { it in updatedLatitudeChunks }
@@ -41,7 +44,13 @@ class ChunkVisualization(val uuid: UUID) {
         (longitudePlanes.values + latitudePlanes.values).forEach { it.update() }
     }
 
-    inner class ChunkBorderVisualization(val chunk: Chunk,val goesAlongX: Boolean) {
+    override fun run() {
+        tick++
+        if (tick % 2 == 0) tick()
+        if (tick % 40 == 0) update()
+    }
+
+    inner class ChunkBorderVisualization(val chunk: Chunk, goesAlongX: Boolean) {
         val originX = chunk.x * 16
         val originZ = chunk.z * 16
 

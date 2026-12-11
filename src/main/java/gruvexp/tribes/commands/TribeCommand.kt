@@ -11,6 +11,7 @@ import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Bukkit
 import org.bukkit.ChatColor
+import org.bukkit.Chunk
 import org.bukkit.command.Command
 import org.bukkit.command.CommandExecutor
 import org.bukkit.command.CommandSender
@@ -114,7 +115,10 @@ class TribeCommand : CommandExecutor {
                                 .append(Component.text(" Must be [confirm] (will prob add more subcommands like claim price, that shows the prices)", NamedTextColor.YELLOW))
                         }
                     }
-                    "view" -> return Component.text("This subcommand hasnt been added yet", NamedTextColor.YELLOW)
+                    "view" -> {
+                        Claims.toggleChunkVisualization(p)
+                        return Component.text("Successfully toggled chunk visualization")
+                    }
                     "buy" -> return Component.text("This subcommand hasnt been added yet", NamedTextColor.YELLOW)
                     "sell" -> return Component.text("This subcommand hasnt been added yet", NamedTextColor.YELLOW)
                     else -> return Component.text("invalid command argument '$oper'", NamedTextColor.RED)

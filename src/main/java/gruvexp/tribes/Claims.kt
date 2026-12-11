@@ -5,13 +5,32 @@ import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Bukkit
 import org.bukkit.Chunk
 import org.bukkit.Location
+import org.bukkit.entity.Player
 import java.time.Instant
+import kotlin.collections.set
 
 object Claims {
     private var _chunkEpoch = 0
     val chunkEpoch: Int
         get() = _chunkEpoch
     private val claims = mutableMapOf<Long, ChunkClaim>()
+
+    private val chunkVisualizations = mutableMapOf<Player, ChunkVisualization>()
+
+    fun enableChunkVisualization(p: Player): Boolean {
+        if (p in chunkVisualizations) return false
+        chunkVisualizations[p] = ChunkVisualization(p.uniqueId).apply { runTaskTimer(Main.plugin, 0, 1) }
+        return true
+    }
+
+    fun disableChunkVisualization(p: Player) {
+        chunkVisualizations[p]?.cancel()
+        chunkVisualizations.remove(p)
+    }
+
+    fun toggleChunkVisualization(p: Player) {
+        if (p in chunkVisualizations) disableChunkVisualization(p) else enableChunkVisualization(p)
+    }
 
     fun getChunk(x: Int, z: Int): ChunkClaim? {
         return claims[Chunk.getChunkKey(x, z)]
