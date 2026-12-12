@@ -10,9 +10,8 @@ import java.time.Instant
 import kotlin.collections.set
 
 object Claims {
-    private var _chunkEpoch = 0
-    val chunkEpoch: Int
-        get() = _chunkEpoch
+    var chunkEpoch = 0
+        private set
     private val claims = mutableMapOf<Long, ChunkClaim>()
 
     private val chunkVisualizations = mutableMapOf<Player, ChunkVisualization>()
