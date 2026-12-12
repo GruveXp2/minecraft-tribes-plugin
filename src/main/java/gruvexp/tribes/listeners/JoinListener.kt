@@ -1,47 +1,26 @@
-package gruvexp.tribes.listeners;
+package gruvexp.tribes.listeners
 
-import gruvexp.tribes.Main;
-import gruvexp.tribes.Tribes;
-import gruvexp.tribes.Tribe;
-import org.bukkit.GameMode;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.scheduler.BukkitRunnable;
+import gruvexp.tribes.Main
+import gruvexp.tribes.Tribes
+import org.bukkit.Bukkit
+import org.bukkit.GameMode
+import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
+import org.bukkit.event.player.PlayerJoinEvent
 
-import java.util.UUID;
-
-public class JoinListener implements Listener {
-
+class JoinListener : Listener {
     @EventHandler
-    public void onPlayerJoin(PlayerJoinEvent e) {
-        Player p = e.getPlayer();
-        p.setOp(Main.WORLD.getName().equals(Main.TESTWORLD_NAME)); // if your in the testing world then you get free admin to test features
-        UUID playerID = p.getUniqueId();
-        Tribe tribe = Tribes.getTribe(playerID);
-        if (tribe == null) {
-            // Player is not in a tribe
-            p.setGameMode(GameMode.SURVIVAL); // fikser bøgg at playeren er i creative etter at kingdoms serveren var på rett før
-            return;
-        }
-        tribe.handleJoin(p);
-        // Gi 5 sek med udødlighet
-        p.setInvulnerable(true);
-        // DEBUG
-        if (p.getName().equals("GruveXp")) {
-            Main.Companion.setGruveXp(p);
-            /*if (Main.WORLD.getName().equals(Main.testWorldName)) {
+    fun onPlayerJoin(e: PlayerJoinEvent) {
+        val p = e.player
+        if (p.name == "GruveXp") Main.gruveXp = p // debug
 
-            }*/
-        }
+        p.isOp = Main.WORLD.name == Main.TESTWORLD_NAME // if your in the testing world then you get free admin to test features
+        p.gameMode = GameMode.SURVIVAL
 
-        // Fjern udødlighet etter 5sek
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                p.setInvulnerable(false);
-            }
-        }.runTaskLater(Main.Companion.getPlugin(), 100);
+        val tribe = Tribes.getTribe(p.uniqueId) ?: return
+        tribe.handleJoin(p)
+
+        p.isInvulnerable = true // prevent spawnkilling
+        Bukkit.getScheduler().runTaskLater(Main.plugin, Runnable {p.isInvulnerable = false}, 5 * 20)
     }
 }

@@ -41,7 +41,7 @@ class Tribe(
         kromerBalance += kromers
     }
 
-    fun handleJoin(p: Player) { // when someone comes online
+    fun handleJoin(p: Player) {
         playerName = p.name
         ItemManager.registerCoinRecipes(this)
     }
