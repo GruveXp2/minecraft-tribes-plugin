@@ -32,6 +32,10 @@ object Claims {
         if (p in chunkVisualizations) disableChunkVisualization(p) else enableChunkVisualization(p)
     }
 
+    fun getChunk(chunk: Chunk): ChunkClaim? {
+        return claims[chunk.chunkKey]
+    }
+
     fun getChunk(x: Int, z: Int): ChunkClaim? {
         return claims[Chunk.getChunkKey(x, z)]
     }
