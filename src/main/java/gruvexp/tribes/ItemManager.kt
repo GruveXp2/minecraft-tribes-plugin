@@ -15,8 +15,7 @@ object ItemManager { // items and recipes
     val poolCoins = Coin.entries.associateWith { it.getItem(null) }
     private val tribesThatRegisteredRecipes = mutableSetOf<Tribe>()
 
-    @JvmStatic
-    fun registerCoinItems() { // registrerer coins for alle registrerte members
+    fun registerCoinItems() {
         Tribes.getTribes().forEach { registerCoinItems(it) }
     }
 
@@ -32,13 +31,12 @@ object ItemManager { // items and recipes
             val coinAmount = kromersLeft / coin.value
             if (coinAmount > 0) {
                 kromersLeft -= coinAmount * coin.value
-                returnedCoins.add(coins[coin]!!.apply { amount = coinAmount })
+                returnedCoins.add(coins.getValue(coin).apply { amount = coinAmount })
             }
         }
         return returnedCoins
     }
 
-    @JvmStatic
     fun getHead(p: OfflinePlayer, deathMessage: Component): ItemStack {
         val item = ItemStack(Material.PLAYER_HEAD)
         val itemMeta = checkNotNull(item.itemMeta as SkullMeta)
@@ -53,7 +51,7 @@ object ItemManager { // items and recipes
         return item
     }
 
-    fun registerCoinItems(tribe: Tribe) { // brukes kun når en ny player joiner
+    fun registerCoinItems(tribe: Tribe) { // only when new player joins
         if (playerCoins.containsKey(tribe)) return
 
         playerCoins[tribe] = Coin.entries
@@ -61,63 +59,43 @@ object ItemManager { // items and recipes
     }
 
     fun registerCoinRecipes(tribe: Tribe) { // recipes with coins
-        if (tribesThatRegisteredRecipes.contains(tribe)) {
-            return
-        } // returnerer hvis playeren allerede her registrert recipes
+        if (tribesThatRegisteredRecipes.contains(tribe)) return
 
-        val coins = playerCoins[tribe]!!
-
-        val copperToIron =
-            ShapelessRecipe(NamespacedKey(Main.plugin, "${tribe.playerId}_CopperIronRecipe"), coins[Coin.IRON]!!)
-        copperToIron.addIngredient(8, coins[Coin.COPPER]!!)
-        Bukkit.addRecipe(copperToIron)
-
-        //p.discoverRecipe(copperToIron.getKey());
-        val ironToGold =
-            ShapelessRecipe(NamespacedKey(Main.plugin, "${tribe.playerId}_IronGoldRecipe"), coins[Coin.GOLD]!!)
-        ironToGold.addIngredient(8, coins[Coin.IRON]!!)
-        Bukkit.addRecipe(ironToGold)
-
-        //p.discoverRecipe(ironToGold.getKey());
-        val goldToDiamond =
-            ShapelessRecipe(NamespacedKey(Main.plugin, "${tribe.playerId}_GoldDiamondRecipe"), coins[Coin.DIAMOND]!!)
-        goldToDiamond.addIngredient(8, coins[Coin.GOLD]!!)
-        Bukkit.addRecipe(goldToDiamond)
-
-        //p.discoverRecipe(goldToDiamond.getKey());
-        val diamondToNetherite = ShapelessRecipe(NamespacedKey(Main.plugin, "${tribe.playerId}_DiamondNetheriteRecipe"), coins[Coin.NETHERITE]!!)
-        diamondToNetherite.addIngredient(8, coins[Coin.DIAMOND]!!)
-        Bukkit.addRecipe(diamondToNetherite)
-
-        //p.discoverRecipe(diamondToNetherite.getKey());
-        coins[Coin.COPPER]!!.amount = 8
-        val ironToCopper =
-            ShapelessRecipe(NamespacedKey(Main.plugin, "${tribe.playerId}_IronCopperRecipe"), coins[Coin.COPPER]!!)
-        ironToCopper.addIngredient(1, coins[Coin.IRON]!!)
-        Bukkit.addRecipe(ironToCopper)
-
-        //p.discoverRecipe(ironToCopper.getKey());
-        coins[Coin.IRON]!!.amount = 8
-        val goldToIron =
-            ShapelessRecipe(NamespacedKey(Main.plugin, "${tribe.playerId}_GoldIronRecipe"), coins[Coin.IRON]!!)
-        goldToIron.addIngredient(1, coins[Coin.GOLD]!!)
-        Bukkit.addRecipe(goldToIron)
-
-        //p.discoverRecipe(goldToIron.getKey());
-        coins[Coin.GOLD]!!.amount = 8
-        val diamondToGold =
-            ShapelessRecipe(NamespacedKey(Main.plugin, "${tribe.playerId}_DiamondGoldRecipe"), coins[Coin.GOLD]!!)
-        diamondToGold.addIngredient(1, coins[Coin.DIAMOND]!!)
-        Bukkit.addRecipe(diamondToGold)
-
-        //p.discoverRecipe(diamondToGold.getKey());
-        Bukkit.addRecipe( //TODO: make list of shapelkessrecipes and then add them in a loop
+        val coins = playerCoins.getValue(tribe)
+        listOf(
+            ShapelessRecipe(
+                NamespacedKey(Main.plugin, "${tribe.playerId}_CopperIronRecipe"),
+                coins.getValue(Coin.IRON)
+            ).apply { addIngredient(8, coins.getValue(Coin.COPPER)) },
+            ShapelessRecipe(
+                NamespacedKey(Main.plugin, "${tribe.playerId}_IronGoldRecipe"),
+                coins.getValue(Coin.GOLD)
+            ).apply { addIngredient(8, coins.getValue(Coin.IRON)) },
+            ShapelessRecipe(
+                NamespacedKey(Main.plugin, "${tribe.playerId}_GoldDiamondRecipe"),
+                coins.getValue(Coin.DIAMOND)
+            ).apply { addIngredient(8, coins.getValue(Coin.GOLD)) },
+            ShapelessRecipe(
+                NamespacedKey(Main.plugin, "${tribe.playerId}_DiamondNetheriteRecipe"),
+                coins.getValue(Coin.NETHERITE)
+            ).apply { addIngredient(8, coins.getValue(Coin.DIAMOND)) },
+            ShapelessRecipe(
+                NamespacedKey(Main.plugin, "${tribe.playerId}_IronCopperRecipe"),
+                coins.getValue(Coin.COPPER).apply { amount = 8 }
+            ).apply { addIngredient(1, coins.getValue(Coin.IRON)) },
+            ShapelessRecipe(
+                NamespacedKey(Main.plugin, "${tribe.playerId}_GoldIronRecipe"),
+                coins.getValue(Coin.IRON).apply { amount = 8 }
+            ).apply { addIngredient(1, coins.getValue(Coin.GOLD)) },
+            ShapelessRecipe(
+                NamespacedKey(Main.plugin, "${tribe.playerId}_DiamondGoldRecipe"),
+                coins.getValue(Coin.GOLD).apply { amount = 8 }
+            ).apply { addIngredient(1, coins.getValue(Coin.DIAMOND)) },
             ShapelessRecipe(
                 NamespacedKey(Main.plugin, "${tribe.playerId}_NetheriteGoldRecipe"),
-                coins[Coin.DIAMOND]!!.apply { amount = 8 }
-            ).apply { addIngredient(1, coins[Coin.NETHERITE]!!) }
-        )
-        //p.discoverRecipe(netheriteToDiamond.getKey());
+                coins.getValue(Coin.DIAMOND).apply { amount = 8 }
+            ).apply { addIngredient(1, coins.getValue(Coin.NETHERITE)) }
+        ).forEach { Bukkit.addRecipe(it) }
         tribesThatRegisteredRecipes.add(tribe)
     }
 }
