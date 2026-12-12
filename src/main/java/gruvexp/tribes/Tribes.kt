@@ -11,26 +11,21 @@ import java.io.IOException
 import java.util.UUID
 
 object Tribes {
-    // A godclass that probably breaks every SOLID rule
-    @JvmField
+    // A godclass that might break every SOLID rule
     var friendlyFire: Boolean = false
-    private var tribes = HashMap<UUID, Tribe>()
+    private var tribes = mutableMapOf<UUID, Tribe>()
     private val tribeIds = mutableMapOf<String, Tribe>()
-    @JvmStatic
     var kromerPool: Int = 0
         private set
 
-    @JvmStatic
     fun addTribe(p: Player, tribe: Tribe) {
         tribes[tribe.playerId] = tribe
     }
 
-    @JvmStatic
     fun tribeExists(tribeID: String?): Boolean {
         return tribeIds.containsKey(tribeID)
     }
 
-    @JvmStatic
     fun getTribe(tribeId: String): Tribe? {
         return tribeIds[tribeId]
     }
@@ -39,17 +34,14 @@ object Tribes {
         return tribes[p.uniqueId]
     }
 
-    @JvmStatic
     fun getTribe(playerId: UUID): Tribe? {
         return tribes[playerId]
     }
 
-    @JvmStatic
     fun getTribes(): MutableCollection<Tribe> {
         return tribes.values
     }
 
-    @JvmStatic
     fun messagePlayers(message: String) {
         Bukkit.getOnlinePlayers().forEach { p: Player -> p.sendMessage(message) }
     }
@@ -58,18 +50,15 @@ object Tribes {
         Bukkit.getOnlinePlayers().forEach { p: Player -> p.sendMessage(message) }
     }
 
-    @JvmStatic
     fun debugMessage(message: String?) { // used 4 debugging stuff by printing it in the chat
         messagePlayers("${ChatColor.GRAY}[DEBUG]: $message")
         Main.plugin.logger.info("[DEBUG]: $message")
     }
 
-    @JvmStatic
     fun addKromersToPool(kromer: Int) {
         kromerPool += kromer
     }
 
-    @JvmStatic
     fun saveData() {
         if (tribes.isEmpty()) {
             return
@@ -91,7 +80,6 @@ object Tribes {
         }
     }
 
-    @JvmStatic
     fun loadData() {
         Main.WORLD.setGameRule(GameRules.ADVANCE_TIME, true)
         Main.WORLD.setGameRule(GameRules.BLOCK_DROPS, true)
@@ -104,12 +92,12 @@ object Tribes {
         val mapper = ObjectMapper()
         try {
             val file = File(Main.dataPath)
-            val jsonData = mapper.readValue<JsonData>(file, object : TypeReference<JsonData?>() {
+            val jsonData = mapper.readValue(file, object : TypeReference<JsonData>() {
                 // JsonData er wrapper class, som wrapper alle variablene i en class så går jackson fortere og lettere
             })
             kromerPool = jsonData.kromerPool
             friendlyFire = jsonData.friendlyFire()
-            tribes = jsonData.tribes
+            tribes = jsonData.tribes.toMutableMap()
             Main.plugin.logger.info("Successfully loaded ${tribes.size} tribes")
         } catch (e: IOException) {
             Main.plugin.logger.warning("Error occurred while loading JSON data:")
