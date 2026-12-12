@@ -4,7 +4,6 @@ import org.bukkit.Bukkit
 import org.bukkit.Chunk
 import org.bukkit.Color
 import org.bukkit.Particle
-import org.bukkit.block.Block
 import org.bukkit.block.BlockFace
 import org.bukkit.scheduler.BukkitRunnable
 import java.util.*
@@ -46,7 +45,7 @@ class ChunkVisualization(val uuid: UUID) : BukkitRunnable() {
 
     override fun run() {
         tick++
-        if (tick % 2 == 0) tick()
+        tick()
         if (tick % 40 == 0) update()
     }
 
@@ -54,19 +53,27 @@ class ChunkVisualization(val uuid: UUID) : BukkitRunnable() {
         val originX = chunk.x * 16
         val originZ = chunk.z * 16
 
-        val horizontalLines = Array(16) { BooleanArray(16) }
-        val verticalLines = Array(16) { BooleanArray(16) }
+        val horizontalLines = Array(16) { IntArray(16) }
+        val verticalLines = Array(16) { IntArray(16) }
 
         val dir = if (goesAlongX) BlockFace.EAST else BlockFace.SOUTH
 
         fun update() {
             var currentBlockY = Main.WORLD.getBlockAt(originX, playerOriginY, originZ)
             for (y in 0..15) {
-                var currentBlockD: Block = currentBlockY.getRelative(BlockFace.SELF)
+                var currentBlockD = currentBlockY
                 for (d in 0..15) {
-                    verticalLines[y][d] = currentBlockD.type.isOccluding != currentBlockD.getRelative(dir).type.isOccluding
-                    horizontalLines[y][d] = currentBlockD.type.isOccluding != currentBlockD.getRelative(BlockFace.UP).type.isOccluding
-
+                    val isCenterOccluding = currentBlockD.type.isOccluding // used to offset the particleline a bit so its not inside the ground/blocks
+                    val isDirOccluding = currentBlockD.getRelative(dir).type.isOccluding
+                    val isAboveOccluding = currentBlockD.getRelative(BlockFace.UP).type.isOccluding
+                    verticalLines[y][d] =
+                        if (isCenterOccluding && !isDirOccluding) 1
+                        else if (!isCenterOccluding && isDirOccluding) -1
+                        else 0
+                    horizontalLines[y][d] =
+                        if (isCenterOccluding && !isAboveOccluding) 1
+                        else if (!isCenterOccluding && isAboveOccluding) -1
+                        else 0
                     currentBlockD = currentBlockD.getRelative(dir)
                 }
                 currentBlockY = currentBlockY.getRelative(BlockFace.UP)
@@ -76,32 +83,34 @@ class ChunkVisualization(val uuid: UUID) : BukkitRunnable() {
         fun tick() {
             for (y in 0..15) {
                 for (d in 0..15) {
-                    if (verticalLines[y][d]) {
-                        p.spawnParticle(
+                    if (verticalLines[y][d] != 0) {
+                        val progress = (tick + ((d + y) % 2) * 10) % 20 / 10.0
+                        if (progress < 1) p.spawnParticle(
                             Particle.DUST,
                             p.world.getBlockAt(originX, playerOriginY + y, originZ)
                                 .getRelative(dir, d + 1).location
-                                .apply { add(0.0, tick % 20 / 20.0, 0.0) },
+                                .apply { add(0.0, progress, 0.0); add(dir.direction.multiply(verticalLines[y][d] * 0.1)) },
                             1,
                             0.0,
                             0.0,
                             0.0,
-                            0.4,
+                            0.5,
                             Particle.DustOptions(Color.RED, 1f),
                             true
                         )
                     }
-                    if (horizontalLines[y][d]) {
-                        p.spawnParticle(
+                    if (horizontalLines[y][d] != 0) {
+                        val progress = (tick + ((d + y) % 2) * 10) % 20 / 10.0
+                        if (progress < 1) p.spawnParticle(
                             Particle.DUST,
                             p.world.getBlockAt(originX, playerOriginY + y + 1, originZ)
                                 .getRelative(dir, d).location
-                                .apply { add(dir.direction.multiply(tick % 20 / 20.0)) },
+                                .apply { add(dir.direction.multiply(progress)); add(0.0, horizontalLines[y][d] * 0.1, 0.0) },
                             1,
                             0.0,
                             0.0,
                             0.0,
-                            0.4,
+                            0.5,
                             Particle.DustOptions(Color.RED, 1f),
                             true
                         )
