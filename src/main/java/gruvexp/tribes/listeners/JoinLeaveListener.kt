@@ -7,8 +7,9 @@ import org.bukkit.GameMode
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent
+import org.bukkit.event.player.PlayerQuitEvent
 
-class JoinListener : Listener {
+class JoinLeaveListener : Listener {
     @EventHandler
     fun onPlayerJoin(e: PlayerJoinEvent) {
         val p = e.player
@@ -22,5 +23,13 @@ class JoinListener : Listener {
 
         p.isInvulnerable = true // prevent spawnkilling
         Bukkit.getScheduler().runTaskLater(Main.plugin, Runnable {p.isInvulnerable = false}, 5 * 20)
+    }
+
+    @EventHandler
+    fun onPlayerLeave(e: PlayerQuitEvent) {
+        val playerID = e.getPlayer().uniqueId
+        val tribe = Tribes.getTribe(playerID) ?: return
+
+        // will be used soon
     }
 }

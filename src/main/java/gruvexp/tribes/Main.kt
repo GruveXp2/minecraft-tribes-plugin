@@ -28,8 +28,7 @@ class Main : JavaPlugin() {
      */
     override fun onEnable() {
         server.pluginManager.registerEvents(DeathListener(), this)
-        server.pluginManager.registerEvents(JoinListener(), this)
-        server.pluginManager.registerEvents(LeaveListener(), this)
+        server.pluginManager.registerEvents(JoinLeaveListener(), this)
         server.pluginManager.registerEvents(PlayerHitPlayerListener(), this)
         server.pluginManager.registerEvents(ItemListener(), this)
         server.pluginManager.registerEvents(BlockInteractListener(), this)
@@ -98,11 +97,8 @@ class Main : JavaPlugin() {
                                                 }
                                             })
 
-                                        try {
-                                            latch.await(
-                                                1,
-                                                TimeUnit.SECONDS
-                                            ) // if the server lags so much it takes over a second to run the command, then it will quit waiting
+                                        try { // if the server lags so much it takes over a second to run the command, then it will quit waiting
+                                            latch.await(1, TimeUnit.SECONDS)
                                         } catch (e: InterruptedException) {
                                             logger.severe("Waiting for task completion interrupted: ${e.message}")
                                         }
@@ -122,22 +118,22 @@ class Main : JavaPlugin() {
     }
 
     private fun executeCommand(console: ConsoleCommandSender, command: String): String {
-        val baos = ByteArrayOutputStream()
+        val outStream = ByteArrayOutputStream()
         val originalOut = System.out
 
         try {
             // redirect system output to capture command result (so if someone did a syntax error, they will know about it)
-            System.setOut(PrintStream(baos))
+            System.setOut(PrintStream(outStream))
 
             // run the command
             Bukkit.dispatchCommand(console, command)
-            logger.info(baos.toString().trim { it <= ' ' })
+            logger.info(outStream.toString().trim { it <= ' ' })
 
             // restore original system output
             System.setOut(originalOut)
 
             // return the output (the output of the command)
-            return baos.toString().trim { it <= ' ' }
+            return outStream.toString().trim { it <= ' ' }
         } catch (e: Exception) {
             e.printStackTrace()
             return "Error capturing command output: ${e.message}"
