@@ -4,3 +4,5 @@ build/
 /build-number.txt
 /.idea/
 *.iml
+
+src/main/java/gruvexp/tribes/secrets/
