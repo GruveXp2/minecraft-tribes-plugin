@@ -78,6 +78,7 @@ class ChunkVisualization(val uuid: UUID) : BukkitRunnable() {
 
             val relevantChunk = if (isPositive) chunk else chunk.getRelative(normalDir.oppositeFace)
             var isClaimed = Claims.getChunk(relevantChunk) != null
+            var claimColor: Color? = Claims.getChunk(relevantChunk)?.tribe?.color?.value()?.let { Color.fromRGB(it) }
 
             val originX = chunk.x * 16 + if (!isPositive && !goesAlongX) - 1 else 0
             val originZ = chunk.z * 16 + if (!isPositive && goesAlongX) - 1 else 0
@@ -129,7 +130,7 @@ class ChunkVisualization(val uuid: UUID) : BukkitRunnable() {
                                 0.0,
                                 0.0,
                                 0.5,
-                                Particle.DustOptions(Color.RED, 1f),
+                                Particle.DustOptions(claimColor!!, 1f),
                                 true
                             )
                         }
@@ -149,7 +150,7 @@ class ChunkVisualization(val uuid: UUID) : BukkitRunnable() {
                                 0.0,
                                 0.0,
                                 0.5,
-                                Particle.DustOptions(Color.RED, 1f),
+                                Particle.DustOptions(claimColor!!, 1f),
                                 true
                             )
                         }
