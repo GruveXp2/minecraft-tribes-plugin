@@ -1,7 +1,15 @@
 package gruvexp.tribes
 
-import java.util.UUID
+import com.fasterxml.jackson.annotation.JsonIgnore
+import com.fasterxml.jackson.annotation.JsonProperty
+import java.util.*
 
-data class ChunkClaim(val tribeId: UUID, val claimTime: Long, val chunkEpoch: Int) { // claim time is unix epoch
-    val tribe = Tribes.getTribe(tribeId)
+data class ChunkClaim(
+    @JsonProperty("tribeId") val tribeId: UUID,
+    @JsonProperty("claimTime") val claimTime: Long,
+    @JsonProperty("chunkEpoch") val chunkEpoch: Int
+) { // claim time is unix epoch
+    @get:JsonIgnore
+    val tribe
+        get() =  Tribes.getTribe(tribeId)
 }

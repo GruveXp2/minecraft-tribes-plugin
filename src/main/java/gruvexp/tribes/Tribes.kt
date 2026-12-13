@@ -19,7 +19,7 @@ object Tribes {
         private set
 
     fun addTribe(p: Player, tribe: Tribe) {
-        tribes[tribe.playerId] = tribe
+        tribes[p.uniqueId] = tribe
     }
 
     fun tribeExists(tribeID: String?): Boolean {
@@ -68,6 +68,8 @@ object Tribes {
         data["kromerPool"] = kromerPool
         data["friendlyFire"] = friendlyFire
         data["tribes"] = tribes
+        data["chunkEpoch"] = Claims.chunkEpoch
+        data["claims"] = Claims.claims
 
         val mapper = ObjectMapper()
         try {
@@ -98,6 +100,8 @@ object Tribes {
             kromerPool = jsonData.kromerPool
             friendlyFire = jsonData.friendlyFire()
             tribes = jsonData.tribes.toMutableMap()
+
+            Claims.init(jsonData.chunkEpoch, jsonData.claims)
             Main.plugin.logger.info("Successfully loaded ${tribes.size} tribes")
         } catch (e: IOException) {
             Main.plugin.logger.warning("Error occurred while loading JSON data:")

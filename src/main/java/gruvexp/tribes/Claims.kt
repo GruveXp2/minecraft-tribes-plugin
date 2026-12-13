@@ -12,7 +12,15 @@ import kotlin.collections.set
 object Claims {
     var chunkEpoch = 0
         private set
-    private val claims = mutableMapOf<Long, ChunkClaim>()
+    val claims: Map<Long, ChunkClaim>
+        field = mutableMapOf<Long, ChunkClaim>()
+
+    fun init(chunkEpoch: Int, claims: Map<Long, ChunkClaim>) {
+        if (this.chunkEpoch != 0) return
+        this.chunkEpoch = chunkEpoch
+        claims.forEach { (chunkId, claim) -> this.claims[chunkId] = claim }
+
+    }
 
     private val chunkVisualizations = mutableMapOf<Player, ChunkVisualization>()
 
