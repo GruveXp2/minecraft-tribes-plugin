@@ -3,6 +3,7 @@ package gruvexp.tribes
 import com.fasterxml.jackson.core.type.TypeReference
 import com.fasterxml.jackson.databind.ObjectMapper
 import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.*
 import org.bukkit.entity.Player
 import java.io.File
@@ -22,7 +23,7 @@ object Tribes {
         tribes[p.uniqueId] = tribe
     }
 
-    fun tribeExists(tribeID: String?): Boolean {
+    fun tribeExists(tribeID: String): Boolean {
         return tribeIds.containsKey(tribeID)
     }
 
@@ -50,8 +51,8 @@ object Tribes {
         Bukkit.getOnlinePlayers().forEach { p: Player -> p.sendMessage(message) }
     }
 
-    fun debugMessage(message: String?) { // used 4 debugging stuff by printing it in the chat
-        messagePlayers("${ChatColor.GRAY}[DEBUG]: $message")
+    fun debugMessage(message: String) { // used 4 debugging stuff by printing it in the chat
+        messagePlayers(Component.text("[DEBUG]: $message", NamedTextColor.GRAY))
         Main.plugin.logger.info("[DEBUG]: $message")
     }
 
@@ -64,7 +65,7 @@ object Tribes {
             return
         }
         // {kromerPool: 69, tribes: {}}
-        val data = HashMap<String?, Any?>(2)
+        val data = HashMap<String, Any>(2)
         data["kromerPool"] = kromerPool
         data["friendlyFire"] = friendlyFire
         data["tribes"] = tribes
