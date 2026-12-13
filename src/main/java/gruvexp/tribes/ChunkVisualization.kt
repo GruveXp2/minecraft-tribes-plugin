@@ -88,6 +88,7 @@ class ChunkVisualization(val uuid: UUID) : BukkitRunnable() {
 
             fun update() {
                 isClaimed = Claims.getChunk(relevantChunk) != null
+                claimColor = Claims.getChunk(relevantChunk)?.tribe?.color?.value()?.let { Color.fromRGB(it) }
                 var currentBlockY = Main.WORLD.getBlockAt(originX, playerOriginY, originZ)
                 for (y in 0..15) {
                     var currentBlockD = currentBlockY
