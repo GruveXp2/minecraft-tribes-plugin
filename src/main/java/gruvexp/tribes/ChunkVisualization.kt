@@ -1,15 +1,13 @@
 package gruvexp.tribes
 
-import org.bukkit.Bukkit
 import org.bukkit.Chunk
 import org.bukkit.Color
 import org.bukkit.Particle
 import org.bukkit.block.BlockFace
+import org.bukkit.entity.Player
 import org.bukkit.scheduler.BukkitRunnable
-import java.util.*
 
-class ChunkVisualization(val uuid: UUID) : BukkitRunnable() {
-    var p = Bukkit.getPlayer(uuid)!!
+class ChunkVisualization(val p: Player) : BukkitRunnable() {
     var playerChunk = p.location.chunk
 
     // borders between 2 chunks, that can be dynamically changed the radius these get put in etc

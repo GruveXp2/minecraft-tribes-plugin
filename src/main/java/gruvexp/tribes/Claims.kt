@@ -26,7 +26,7 @@ object Claims {
 
     fun enableChunkVisualization(p: Player): Boolean {
         if (p in chunkVisualizations) return false
-        chunkVisualizations[p] = ChunkVisualization(p.uniqueId).apply { runTaskTimer(Main.plugin, 0, 1) }
+        chunkVisualizations[p] = ChunkVisualization(p).apply { runTaskTimer(Main.plugin, 0, 1) }
         return true
     }
 
