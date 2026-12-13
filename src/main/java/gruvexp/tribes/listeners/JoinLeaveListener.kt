@@ -1,5 +1,6 @@
 package gruvexp.tribes.listeners
 
+import gruvexp.tribes.Claims
 import gruvexp.tribes.Main
 import gruvexp.tribes.Tribes
 import org.bukkit.Bukkit
@@ -27,9 +28,9 @@ class JoinLeaveListener : Listener {
 
     @EventHandler
     fun onPlayerLeave(e: PlayerQuitEvent) {
-        val playerID = e.getPlayer().uniqueId
-        val tribe = Tribes.getTribe(playerID) ?: return
+        val p = e.player
+        val tribe = Tribes.getTribe(p.uniqueId) ?: return // will be used soon
 
-        // will be used soon
+        Claims.disableChunkVisualization(p)
     }
 }
