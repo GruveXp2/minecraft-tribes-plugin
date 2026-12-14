@@ -91,7 +91,7 @@ class TribeCommand : CommandExecutor {
                 when (val oper = args[1]) {
                     "claim" -> {
                         val tribe = Tribes.getTribe(p) ?: return Component.text("You need to create a tribe to be able to claim")
-                        Claims.getChunk(p.location)?.let {
+                        Claims.getChunk(p.location)?.let { //TODO: fiks i dette rotet, evt bruke sealed class som nede?
                             val owner = Tribes.getTribe(it.tribeId)
                             return if (owner == tribe) Component.text("You already own this chunk!", NamedTextColor.YELLOW)
                             else Component.text("This chunk is already claimed by ").append(owner?.displayName ?: Component.text("nobody"))
@@ -110,15 +110,13 @@ class TribeCommand : CommandExecutor {
                         }
                         return when (val claimOper = args[2]) {
                             "confirm" -> {
-                                val carriedKromers = tribe.carriedKromers
-                                val canAfford = carriedKromers <= distancePrice // + totalChunksPrice
-                                if (!canAfford) return Component.text("Cant claim this chunk, not enough kromer. You need ${distancePrice - carriedKromers} kr move")
-
-                                val success = Claims.claimChunk(Chunk.getChunkKey(p.location), tribe)
-                                if (success) {
-                                    Component.text("Chunk was claimed sucessfuly")
+                                val result = Claims.claimChunk(Chunk.getChunkKey(p.location), tribe)
+                                when (result) {
+                                    is Claims.ClaimResult.AlreadyClaimed -> Component.text("This chunk is already claimed by ").append(result.owner?.displayName ?: Component.text("nobody"))
+                                    is Claims.ClaimResult.CantAfford -> Component.text("Cant claim this chunk, not enough kromer. You need ${result.missing} kr more")
+                                    is Claims.ClaimResult.Success -> Component.text("Chunk was claimed sucessfuly, cost ")
+                                        .append(Component.text("${result.cost} kr", NamedTextColor.GREEN))
                                 }
-                                else Component.text("Cant claim this chunk, its already claimed")
                             }
                             else -> Component.text("invalid command argument '$claimOper'", NamedTextColor.RED)
                                 .append(Component.text(" Must be [confirm] (will prob add more subcommands like claim price, that shows the prices)", NamedTextColor.YELLOW))

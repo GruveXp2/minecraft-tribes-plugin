@@ -37,7 +37,7 @@ class Tribe(
         private set
 
     @get:JsonIgnore
-    val carriedKromers: Int
+    val carriedKromer: Int
         get() {
             val p = Bukkit.getPlayer(playerId) ?: return -1
             return p.inventory.contents.filterNotNull().sumOf { item -> Coin.toKromer(item) }

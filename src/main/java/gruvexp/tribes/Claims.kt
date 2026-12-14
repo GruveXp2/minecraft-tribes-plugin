@@ -53,8 +53,15 @@ object Claims {
         return claims[Chunk.getChunkKey(location)]
     }
 
-    fun claimChunk(chunkKey: Long, tribe: Tribe): Boolean {
-        if (claims[chunkKey] != null) return false
+    fun claimChunk(chunkKey: Long, tribe: Tribe): ClaimResult {
+        val claim = claims[chunkKey]
+        if (claim != null) return ClaimResult.AlreadyClaimed(claim.tribe)
+
+        val p = Bukkit.getPlayer(tribe.playerId) ?: error("Chunks can only be claimed if the claimer is online")
+
+        val distancePrice = calcDistancePrice(tribe, p.chunk.x, p.chunk.z)
+        val carriedKromer = tribe.carriedKromer
+        if (carriedKromer < distancePrice) return ClaimResult.CantAfford(distancePrice - carriedKromer)
 
         claims[chunkKey] = ChunkClaim(tribe.playerId, Instant.now().epochSecond, chunkEpoch)
         Bukkit.broadcast(
@@ -65,7 +72,7 @@ object Claims {
                 .append(Component.text(" for "))
                 .append(Component.text("x kr (payment WIP, free for now)", NamedTextColor.GREEN))
         )
-        return true
+        return ClaimResult.Success(distancePrice)
     }
 
     fun calcDistance(tribe: Tribe, chunkX: Int, chunkZ: Int): Double {
@@ -81,5 +88,11 @@ object Claims {
     fun calcDistancePrice(tribe: Tribe, chunkX: Int, chunkZ: Int): Int {
         val distanceToCenter = calcDistance(tribe, chunkX, chunkZ)
         return ceil(distanceToCenter.pow(1.5) / 25).toInt()
+    }
+
+    sealed interface ClaimResult {
+        data class Success(val cost: Int) : ClaimResult
+        data class AlreadyClaimed(val owner: Tribe?) : ClaimResult
+        data class CantAfford(val missing: Int) : ClaimResult
     }
 }
