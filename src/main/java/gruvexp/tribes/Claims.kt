@@ -63,9 +63,9 @@ object Claims {
         val totalPrice = distancePrice + totalChunksPrice
 
         val carriedKromer = tribe.carriedKromer
-        if (carriedKromer < distancePrice) return ClaimResult.CantAfford(distancePrice - carriedKromer)
+        if (carriedKromer < totalPrice) return ClaimResult.CantAfford(totalPrice - carriedKromer)
 
-        Tribes.payKromersToPool(tribe, distancePrice)
+        Tribes.payKromersToPool(tribe, totalPrice)
         claims[chunkKey] = ChunkClaim(tribe.playerId, Instant.now().epochSecond, chunkEpoch)
 
         Bukkit.broadcast(
