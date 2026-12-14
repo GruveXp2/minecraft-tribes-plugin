@@ -7,6 +7,7 @@ import org.bukkit.Chunk
 import org.bukkit.Location
 import org.bukkit.entity.Player
 import java.time.Instant
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.hypot
 import kotlin.math.pow
@@ -58,6 +59,21 @@ object Claims {
         val claim = claims[chunkKey]
         if (claim != null) return ClaimResult.AlreadyClaimed(claim.tribe)
 
+        val chunkX = chunk.x
+        val chunkZ = chunk.z
+        val totalChunks = getTotalChunks(tribe)
+        val neighbors = claims.filter { it.value.tribeId == tribe.playerId }
+            .keys.count {
+                val itX = it.toInt()
+                val itZ = it shr 32
+                abs(itX - chunkX) <= 1 && abs(itZ - chunkZ) <= 1
+            }
+        when (totalChunks) {
+            1 -> if (neighbors == 0) return ClaimResult.NotEnoughNeighbors(neighbors, 1)
+            2,3,4 -> if (neighbors < 2) return ClaimResult.NotEnoughNeighbors(neighbors, 2)
+            else -> if (neighbors < 3) return ClaimResult.NotEnoughNeighbors(neighbors, 3)
+        }
+
         val distancePrice = calcDistancePrice(tribe, chunk.x, chunk.z)
         val totalChunksPrice = calcTotalChunksPrice(tribe)
         val totalPrice = distancePrice + totalChunksPrice
@@ -72,7 +88,7 @@ object Claims {
             Component.empty()
                 .append(tribe.displayName)
                 .append(Component.text(" has claimed chunk at "))
-                .append(Component.text("${chunkKey.toInt()} ${chunkKey shr 32}", NamedTextColor.AQUA))
+                .append(Component.text("$chunkX $chunkZ", NamedTextColor.AQUA))
                 .append(Component.text(" for "))
                 .append(Component.text("$totalPrice kr", NamedTextColor.GREEN))
         )
@@ -119,6 +135,7 @@ object Claims {
         data class Success(val cost: Int) : ClaimResult
         data class AlreadyClaimed(val owner: Tribe?) : ClaimResult
         data class CantAfford(val missing: Int) : ClaimResult
+        data class NotEnoughNeighbors(val neighbors: Int, val required: Int) : ClaimResult
     }
 
     sealed interface ClaimInfo {

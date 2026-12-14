@@ -12,7 +12,6 @@ import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Bukkit
-import org.bukkit.Chunk
 import org.bukkit.command.Command
 import org.bukkit.command.CommandExecutor
 import org.bukkit.command.CommandSender
@@ -116,10 +115,20 @@ class TribeCommand : CommandExecutor {
                                 when (result) {
                                     is ClaimResult.AlreadyClaimed -> Component.text("This chunk is already claimed by ")
                                         .append(result.owner?.displayName ?: Component.text("nobody"))
+
                                     is ClaimResult.CantAfford -> Component.text("Cant claim this chunk, missing ", NamedTextColor.YELLOW)
                                         .append(Component.text("${result.missing} kr", NamedTextColor.GREEN))
+
                                     is ClaimResult.Success -> Component.text("Chunk was claimed sucessfuly, cost ")
                                         .append(Component.text("${result.cost} kr", NamedTextColor.GREEN))
+
+                                    is ClaimResult.NotEnoughNeighbors -> {
+                                        val color = if (result.neighbors == 0) NamedTextColor.RED else NamedTextColor.YELLOW
+                                        Component.text("Cant claim chunk, it isnt close enough to your other claims!", NamedTextColor.YELLOW)
+                                            .append(Component.text("total chunks: ${Claims.getTotalChunks(tribe)}, neighboring claims: ", NamedTextColor.WHITE))
+                                            .append(Component.text("${result.neighbors}/${result.required}", color))
+                                    }
+
                                 }
                             }
                             else -> Component.text("invalid command argument '$claimOper'", NamedTextColor.RED)
