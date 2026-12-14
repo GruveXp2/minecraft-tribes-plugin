@@ -7,7 +7,6 @@ import gruvexp.tribes.commands.JavaCommand
 import gruvexp.tribes.commands.TribeCommand
 import gruvexp.tribes.commands.TribeTabCompletion
 import gruvexp.tribes.listeners.*
-import gruvexp.tribes.secrets.Secrets
 import gruvexp.tribes.tasks.NetherEndCooldown
 import org.bukkit.Bukkit
 import org.bukkit.World

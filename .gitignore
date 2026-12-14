@@ -5,4 +5,4 @@ build/
 /.idea/
 *.iml
 
-src/main/java/gruvexp/tribes/secrets/
+src/main/java/gruvexp/tribes/Secrets.kt
