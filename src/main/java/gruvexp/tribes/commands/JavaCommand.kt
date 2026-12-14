@@ -7,7 +7,6 @@ import gruvexp.tribes.Tribes
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Bukkit
-import org.bukkit.ChatColor
 import org.bukkit.command.Command
 import org.bukkit.command.CommandExecutor
 import org.bukkit.command.CommandSender
@@ -79,7 +78,7 @@ class JavaCommand : CommandExecutor {
                 else -> throw IllegalArgumentException("Server error: wrong argument <oper> (/java)")
             }
         } catch (e: IllegalArgumentException) {
-            p.sendMessage(ChatColor.RED.toString() + e.message)
+            e.message?.let { sender.sendMessage(Component.text(it, NamedTextColor.RED)) }
         }
         return true
     }
