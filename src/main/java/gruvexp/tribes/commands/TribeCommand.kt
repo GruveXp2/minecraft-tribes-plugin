@@ -10,7 +10,6 @@ import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Bukkit
-import org.bukkit.ChatColor
 import org.bukkit.Chunk
 import org.bukkit.command.Command
 import org.bukkit.command.CommandExecutor
@@ -164,11 +163,11 @@ class TribeCommand : CommandExecutor {
 
             "toggle_friendly_fire" -> {
                 Tribes.friendlyFire = !Tribes.friendlyFire
-                checkNotNull(p)
-                var message = "[${p.name}]: Pvp between tribe member set to: "
-                message += if (Tribes.friendlyFire) ChatColor.GREEN.toString() + "ENABLED" else ChatColor.RED.toString() + "DISABLED"
-                Tribes.messagePlayers(message)
-                return Component.empty()
+                val state =
+                    if (Tribes.friendlyFire) Component.text("ENABLED", NamedTextColor.GREEN)
+                    else Component.text("DISABLED", NamedTextColor.RED)
+                Tribes.messagePlayers(Component.text("[${sender.name}]: Pvp between tribe allies set to: ").append(state))
+                return Component.text("Success")
             }
 
             "version" -> return Component.text("Plugin was last updated " + Main.VERSION)
