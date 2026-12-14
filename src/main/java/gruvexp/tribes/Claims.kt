@@ -75,6 +75,17 @@ object Claims {
         return ClaimResult.Success(distancePrice)
     }
 
+    fun getInfo(tribe: Tribe, chunkX: Int, chunkZ: Int): ClaimInfo {
+        getChunk(chunkX, chunkZ)?.let {
+            val owner = Tribes.getTribe(it.tribeId)
+            return if (owner == tribe) ClaimInfo.AlreadyOwned
+            else ClaimInfo.AlreadyClaimed(owner)
+        }
+        val distancePrice = calcDistancePrice(tribe, chunkX, chunkZ)
+        val distance = calcDistance(tribe, chunkX, chunkZ)
+        return ClaimInfo.Ok(distancePrice, distance)
+    }
+
     fun calcDistance(tribe: Tribe, chunkX: Int, chunkZ: Int): Double {
         val chunkKeys = claims.filter { it.value.tribeId == tribe.playerId }
             .map { it.key }
@@ -94,5 +105,11 @@ object Claims {
         data class Success(val cost: Int) : ClaimResult
         data class AlreadyClaimed(val owner: Tribe?) : ClaimResult
         data class CantAfford(val missing: Int) : ClaimResult
+    }
+
+    sealed interface ClaimInfo {
+        data class Ok(val distanceCost: Int, val distance: Double) : ClaimInfo
+        data class AlreadyClaimed(val owner: Tribe?) : ClaimInfo
+        data object AlreadyOwned : ClaimInfo
     }
 }

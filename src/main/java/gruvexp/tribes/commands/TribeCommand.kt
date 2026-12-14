@@ -1,6 +1,8 @@
 package gruvexp.tribes.commands
 
 import gruvexp.tribes.Claims
+import gruvexp.tribes.Claims.ClaimInfo
+import gruvexp.tribes.Claims.ClaimResult
 import gruvexp.tribes.Main
 import gruvexp.tribes.Tribe
 import gruvexp.tribes.Tribes
@@ -70,7 +72,6 @@ class TribeCommand : CommandExecutor {
 
             "chunk" -> {
                 p ?: return Component.text("Only players can run this command")
-                val tribe = Tribes.getTribe(p) ?: return Component.text("Please register your tribe before running this command", NamedTextColor.YELLOW)
 
                 if (args.size == 1) {
                     return Component.text("Your tribe has a size of x chunks.").appendNewline()
@@ -90,35 +91,33 @@ class TribeCommand : CommandExecutor {
                 when (val oper = args[1]) {
                     "claim" -> {
                         val tribe = Tribes.getTribe(p) ?: return Component.text("You need to create a tribe to be able to claim")
-                        Claims.getChunk(p.location)?.let { //TODO: fiks i dette rotet, evt bruke sealed class som nede?
-                            val owner = Tribes.getTribe(it.tribeId)
-                            return if (owner == tribe) Component.text("You already own this chunk!", NamedTextColor.YELLOW)
-                            else Component.text("This chunk is already claimed by ").append(owner?.displayName ?: Component.text("nobody"))
-                        }
-                        val distancePrice = Claims.calcDistancePrice(tribe, p.chunk.x, p.chunk.z)
-                        val distance = Claims.calcDistance(tribe, p.chunk.x, p.chunk.z)
-                        if (args.size == 2) {
-                            val distanceStr = "%.1f".format(distance)
-                            return Component.text("This chunk will cost a total of ")
-                                .append(Component.text("x kr ($distancePrice kr (${distanceStr}m radius) + z kr (æ total chunks))", NamedTextColor.GREEN)).appendNewline()
-                                .append(
-                                    Component.text("Click here", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
-                                        .clickEvent(ClickEvent.runCommand("/tribe chunk claim confirm"))
-                                )
-                                .append(Component.text(" to confirm the buy"))
+                        val claimInfo = Claims.getInfo(tribe, p.chunk.x, p.chunk.z)
+                        when (claimInfo) {
+                            is ClaimInfo.AlreadyClaimed -> return Component.text("This chunk is already claimed by ").append(claimInfo.owner?.displayName ?: Component.text("nobody"))
+                            ClaimInfo.AlreadyOwned -> return Component.text("You already own this chunk!", NamedTextColor.YELLOW)
+                            is ClaimInfo.Ok -> if (args.size == 2) {
+                                val distanceStr = "%.1f".format(claimInfo.distance)
+                                return Component.text("This chunk will cost a total of ")
+                                    .append(Component.text("x kr (${claimInfo.distanceCost} kr (${distanceStr}m radius) + z kr (æ total chunks))", NamedTextColor.GREEN)).appendNewline()
+                                    .append(Component.text("Click here", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
+                                            .clickEvent(ClickEvent.runCommand("/tribe chunk claim confirm")))
+                                    .append(Component.text(" to confirm the buy"))
+                            }
                         }
                         return when (val claimOper = args[2]) {
                             "confirm" -> {
                                 val result = Claims.claimChunk(Chunk.getChunkKey(p.location), tribe)
                                 when (result) {
-                                    is Claims.ClaimResult.AlreadyClaimed -> Component.text("This chunk is already claimed by ").append(result.owner?.displayName ?: Component.text("nobody"))
-                                    is Claims.ClaimResult.CantAfford -> Component.text("Cant claim this chunk, not enough kromer. You need ${result.missing} kr more")
-                                    is Claims.ClaimResult.Success -> Component.text("Chunk was claimed sucessfuly, cost ")
+                                    is ClaimResult.AlreadyClaimed -> Component.text("This chunk is already claimed by ")
+                                        .append(result.owner?.displayName ?: Component.text("nobody"))
+                                    is ClaimResult.CantAfford -> Component.text("Cant claim this chunk, missing ", NamedTextColor.YELLOW)
+                                        .append(Component.text("${result.missing} kr", NamedTextColor.GREEN))
+                                    is ClaimResult.Success -> Component.text("Chunk was claimed sucessfuly, cost ")
                                         .append(Component.text("${result.cost} kr", NamedTextColor.GREEN))
                                 }
                             }
                             else -> Component.text("invalid command argument '$claimOper'", NamedTextColor.RED)
-                                .append(Component.text(" Must be [confirm] (will prob add more subcommands like claim price, that shows the prices)", NamedTextColor.YELLOW))
+                                .append(Component.text(" Must be [confirm] (will prob add more subcommands like claim info, that shows info and history of the claim)", NamedTextColor.YELLOW))
                         }
                     }
                     "view" -> {
