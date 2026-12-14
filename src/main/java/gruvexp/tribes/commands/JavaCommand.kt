@@ -16,14 +16,14 @@ import org.bukkit.entity.Player
 
 class JavaCommand : CommandExecutor {
     override fun onCommand(sender: CommandSender, command: Command, label: String, args: Array<String>): Boolean {
-        val p = sender as Player // /java accepttp <spectating player>
+        val p = sender as? Player // /java accepttp <spectating player>
 
         try {
             require(args.isNotEmpty()) { "Server error: missing argument <oper> (/java)" }
             val oper = args[0]
             when (oper) {
                 "hack", "hacc" -> {
-                    require((p.name == "GruveXp" || p.name == "ColinStorm" || sender is ConsoleCommandSender) || Main.WORLD.name == Main.TESTWORLD_NAME) { "Admin abuse can only be performed by admins" }
+                    require((p?.name == "GruveXp" || p?.name == "ColinStorm" || sender is ConsoleCommandSender) || Main.WORLD.name == Main.TESTWORLD_NAME) { "Admin abuse can only be performed by admins" }
                     require(args.size != 1) { "Error: missing argument <hack> (/java hack)" }
                     val hack = args[1]
                     when (hack) {
@@ -51,7 +51,7 @@ class JavaCommand : CommandExecutor {
                                 throw IllegalArgumentException("\"${args[3]}\" is not a number!")
                             }
                             tribe.addKromers(Δkr)
-                            p.sendMessage(
+                            sender.sendMessage(
                                 Component.text(
                                     "Successfully changed registered kromer balance by $Δkr",
                                     NamedTextColor.GRAY
@@ -60,16 +60,16 @@ class JavaCommand : CommandExecutor {
                         }
 
                         "sb" -> {
-                            val itemStack = p.inventory.itemInMainHand
-                            val item = Main.WORLD.dropItemNaturally(p.location.add(0.0, -2.0, 0.0), itemStack)
-                            item.ticksLived = 11950
+                            val itemStack = p?.inventory?.itemInMainHand
+                            itemStack?.let { Main.WORLD.dropItemNaturally(p.location.add(0.0, -2.0, 0.0), itemStack)
+                                .apply { ticksLived = 11950 } }
                         }
 
                         "test" -> {
                             require(args.size != 2) { "Error: missing argument <color> (/java hack test)" }
                             val color = args[2]
                             sender.sendMessage(Component.text(color, NamedTextColor.NAMES.value(color)))
-                            p.sendMessage("Your tribe has color: ${Tribes.getTribe(p.uniqueId)!!.color}...")
+                            p?.sendMessage("Your tribe has color: ${Tribes.getTribe(p.uniqueId)!!.color}...")
                         }
 
                         else -> throw IllegalArgumentException("Error: wrong argument <hack> (/java hack)")
