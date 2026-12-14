@@ -59,7 +59,8 @@ object Claims {
         if (claim != null) return ClaimResult.AlreadyClaimed(claim.tribe)
 
         val distancePrice = calcDistancePrice(tribe, chunk.x, chunk.z)
-        val totalPrice = distancePrice // + totalChunksPrice
+        val totalChunksPrice = calcTotalChunksPrice(tribe)
+        val totalPrice = distancePrice + totalChunksPrice
 
         val carriedKromer = tribe.carriedKromer
         if (carriedKromer < distancePrice) return ClaimResult.CantAfford(distancePrice - carriedKromer)
@@ -86,7 +87,9 @@ object Claims {
         }
         val distancePrice = calcDistancePrice(tribe, chunkX, chunkZ)
         val distance = calcDistance(tribe, chunkX, chunkZ)
-        return ClaimInfo.Ok(distancePrice, distance)
+        val totalChunksPrice = calcTotalChunksPrice(tribe)
+        val totalChunks = getTotalChunks(tribe)
+        return ClaimInfo.Ok(distancePrice, distance, totalChunksPrice, totalChunks)
     }
 
     fun calcDistance(tribe: Tribe, chunkX: Int, chunkZ: Int): Double {
@@ -104,6 +107,14 @@ object Claims {
         return ceil(distanceToCenter.pow(1.5) / 25).toInt()
     }
 
+    fun getTotalChunks(tribe: Tribe): Int {
+        return claims.count { it.value.tribeId == tribe.playerId }
+    }
+
+    fun calcTotalChunksPrice(tribe: Tribe): Int {
+        return getTotalChunks(tribe) / 5
+    }
+
     sealed interface ClaimResult {
         data class Success(val cost: Int) : ClaimResult
         data class AlreadyClaimed(val owner: Tribe?) : ClaimResult
@@ -111,7 +122,7 @@ object Claims {
     }
 
     sealed interface ClaimInfo {
-        data class Ok(val distanceCost: Int, val distance: Double) : ClaimInfo
+        data class Ok(val distanceCost: Int, val distance: Double, val totalChunksCost: Int, val totalChunks: Int) : ClaimInfo
         data class AlreadyClaimed(val owner: Tribe?) : ClaimInfo
         data object AlreadyOwned : ClaimInfo
     }

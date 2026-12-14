@@ -97,8 +97,9 @@ class TribeCommand : CommandExecutor {
                             ClaimInfo.AlreadyOwned -> return Component.text("You already own this chunk!", NamedTextColor.YELLOW)
                             is ClaimInfo.Ok -> if (args.size == 2) {
                                 val distanceStr = "%.1f".format(claimInfo.distance)
+                                val totalCost = claimInfo.distanceCost + claimInfo.totalChunksCost
                                 return Component.text("This chunk will cost a total of ")
-                                    .append(Component.text("x kr (${claimInfo.distanceCost} kr (${distanceStr}m radius) + z kr (æ total chunks))", NamedTextColor.GREEN)).appendNewline()
+                                    .append(Component.text("$totalCost${claimInfo.distanceCost} kr (${distanceStr}m radius) + ${claimInfo.totalChunksCost} kr (${claimInfo.totalChunks} total chunks))", NamedTextColor.GREEN)).appendNewline()
                                     .append(Component.text("Click here", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
                                             .clickEvent(ClickEvent.runCommand("/tribe chunk claim confirm")))
                                     .append(Component.text(" to confirm the buy"))
