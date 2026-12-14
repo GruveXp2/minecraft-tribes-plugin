@@ -98,7 +98,9 @@ class TribeCommand : CommandExecutor {
                         val claimInfo = Claims.getInfo(tribe, p.chunk.x, p.chunk.z)
                         when (claimInfo) {
                             is ClaimInfo.AlreadyClaimed -> return Component.text("This chunk is already claimed by ").append(claimInfo.owner?.displayName ?: Component.text("nobody"))
+
                             ClaimInfo.AlreadyOwned -> return Component.text("You already own this chunk!", NamedTextColor.YELLOW)
+
                             is ClaimInfo.Ok -> if (args.size == 2) {
                                 val distanceStr = "%.1f".format(claimInfo.distance)
                                 val totalCost = claimInfo.distanceCost + claimInfo.totalChunksCost
@@ -107,6 +109,17 @@ class TribeCommand : CommandExecutor {
                                     .append(Component.text("Click here", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
                                             .clickEvent(ClickEvent.runCommand("/tribe chunk claim confirm")))
                                     .append(Component.text(" to confirm the buy"))
+                            }
+
+                            is ClaimInfo.Nether -> {
+                                val claimed = claimInfo.claimedOverWorldChunks
+                                val status = // TODO! make json save who claimed it on claim, permanently, so noone else can take over when reaching 25%. also to show if other claimed it. CLAIMED BY in orange/gold
+                                    if (claimed >= 25) Component.text("CLAIMED", NamedTextColor.GREEN)
+                                    else if (claimed == 0) Component.text("UNCLAIMED", NamedTextColor.RED)
+                                    else Component.text("UNCLAIMED", NamedTextColor.YELLOW)
+                                return Component.text("Nether chunks are claimed automatically and permanently when you have claimed 25% of the corresponding overworld chunks")
+                                    .append(Component.text("Status: "))
+                                    .append(status.append(Component.text(" ($claimed/25)")))
                             }
                         }
                         return when (val claimOper = args[2]) {
@@ -129,6 +142,7 @@ class TribeCommand : CommandExecutor {
                                             .append(Component.text("${result.neighbors}/${result.required}", color))
                                     }
 
+                                    ClaimResult.WrongDimension -> Component.text("You can only claim chunks in the Overworld", NamedTextColor.YELLOW)
                                 }
                             }
                             else -> Component.text("invalid command argument '$claimOper'", NamedTextColor.RED)

@@ -5,6 +5,7 @@ import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Bukkit
 import org.bukkit.Chunk
 import org.bukkit.Location
+import org.bukkit.World
 import org.bukkit.entity.Player
 import java.time.Instant
 import kotlin.math.abs
@@ -59,6 +60,9 @@ object Claims {
         val claim = claims[chunkKey]
         if (claim != null) return ClaimResult.AlreadyClaimed(claim.tribe)
 
+        val p = Bukkit.getPlayer(tribe.playerId)
+        if (p != null && p.world.environment != World.Environment.NORMAL) return ClaimResult.WrongDimension
+
         val chunkX = chunk.x
         val chunkZ = chunk.z
         val totalChunks = getTotalChunks(tribe)
@@ -96,6 +100,16 @@ object Claims {
     }
 
     fun getInfo(tribe: Tribe, chunkX: Int, chunkZ: Int): ClaimInfo {
+        val p = Bukkit.getPlayer(tribe.playerId)
+        if (p != null && p.world.environment == World.Environment.NETHER) {
+            val overworldChunks = (0..<8).flatMap { x -> (0..<8).map { z ->
+                Chunk.getChunkKey(chunkX * 8 + x, chunkZ * 8 + z)
+            } }
+            val claimedCount = overworldChunks.count { claims[it]?.tribeId == tribe.playerId }
+
+            return ClaimInfo.Nether(claimedCount) //TODO: include who actually owns it (nullable)
+        }
+
         getChunk(chunkX, chunkZ)?.let {
             val owner = Tribes.getTribe(it.tribeId)
             return if (owner == tribe) ClaimInfo.AlreadyOwned
@@ -128,7 +142,7 @@ object Claims {
     }
 
     fun calcTotalChunksPrice(tribe: Tribe): Int {
-        return getTotalChunks(tribe) / 5
+        return getTotalChunks(tribe) / 5 // placeholder
     }
 
     sealed interface ClaimResult {
@@ -136,10 +150,12 @@ object Claims {
         data class AlreadyClaimed(val owner: Tribe?) : ClaimResult
         data class CantAfford(val missing: Int) : ClaimResult
         data class NotEnoughNeighbors(val neighbors: Int, val required: Int) : ClaimResult
+        data object WrongDimension : ClaimResult
     }
 
     sealed interface ClaimInfo {
         data class Ok(val distanceCost: Int, val distance: Double, val totalChunksCost: Int, val totalChunks: Int) : ClaimInfo
+        data class Nether(val claimedOverWorldChunks: Int) : ClaimInfo
         data class AlreadyClaimed(val owner: Tribe?) : ClaimInfo
         data object AlreadyOwned : ClaimInfo
     }
