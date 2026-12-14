@@ -106,7 +106,7 @@ class TribeCommand : CommandExecutor {
                         }
                         return when (val claimOper = args[2]) {
                             "confirm" -> {
-                                val result = Claims.claimChunk(Chunk.getChunkKey(p.location), tribe)
+                                val result = Claims.claimChunk(p.chunk, tribe)
                                 when (result) {
                                     is ClaimResult.AlreadyClaimed -> Component.text("This chunk is already claimed by ")
                                         .append(result.owner?.displayName ?: Component.text("nobody"))

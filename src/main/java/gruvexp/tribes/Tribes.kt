@@ -43,10 +43,6 @@ object Tribes {
         return tribes.values
     }
 
-    fun messagePlayers(message: String) {
-        Bukkit.getOnlinePlayers().forEach { p: Player -> p.sendMessage(message) }
-    }
-
     fun messagePlayers(message: Component) {
         Bukkit.getOnlinePlayers().forEach { p: Player -> p.sendMessage(message) }
     }
@@ -58,6 +54,11 @@ object Tribes {
 
     fun addKromersToPool(kromer: Int) {
         kromerPool += kromer
+    }
+
+    fun payKromersToPool(payer: Tribe, amount: Int) {
+        payer.removeCarriedKromers(amount)
+        addKromersToPool(amount)
     }
 
     fun saveData() {
@@ -109,5 +110,4 @@ object Tribes {
             e.printStackTrace()
         }
     }
-
 }

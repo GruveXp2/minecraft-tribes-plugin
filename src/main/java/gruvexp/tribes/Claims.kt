@@ -53,26 +53,29 @@ object Claims {
         return claims[Chunk.getChunkKey(location)]
     }
 
-    fun claimChunk(chunkKey: Long, tribe: Tribe): ClaimResult {
+    fun claimChunk(chunk: Chunk, tribe: Tribe): ClaimResult {
+        val chunkKey = chunk.chunkKey
         val claim = claims[chunkKey]
         if (claim != null) return ClaimResult.AlreadyClaimed(claim.tribe)
 
-        val p = Bukkit.getPlayer(tribe.playerId) ?: error("Chunks can only be claimed if the claimer is online")
+        val distancePrice = calcDistancePrice(tribe, chunk.x, chunk.z)
+        val totalPrice = distancePrice // + totalChunksPrice
 
-        val distancePrice = calcDistancePrice(tribe, p.chunk.x, p.chunk.z)
         val carriedKromer = tribe.carriedKromer
         if (carriedKromer < distancePrice) return ClaimResult.CantAfford(distancePrice - carriedKromer)
 
+        Tribes.payKromersToPool(tribe, distancePrice)
         claims[chunkKey] = ChunkClaim(tribe.playerId, Instant.now().epochSecond, chunkEpoch)
+
         Bukkit.broadcast(
             Component.empty()
                 .append(tribe.displayName)
                 .append(Component.text(" has claimed chunk at "))
                 .append(Component.text("${chunkKey.toInt()} ${chunkKey shr 32}", NamedTextColor.AQUA))
                 .append(Component.text(" for "))
-                .append(Component.text("x kr (payment WIP, free for now)", NamedTextColor.GREEN))
+                .append(Component.text("$totalPrice kr", NamedTextColor.GREEN))
         )
-        return ClaimResult.Success(distancePrice)
+        return ClaimResult.Success(totalPrice)
     }
 
     fun getInfo(tribe: Tribe, chunkX: Int, chunkZ: Int): ClaimInfo {

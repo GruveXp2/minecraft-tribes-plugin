@@ -44,13 +44,18 @@ enum class Coin(val itemModel: String, val value: Int, val textColor: TextColor)
             return entries.find { it.itemModel == itemModel }
         }
 
+        fun toCoinType(item: ItemStack): Coin? {
+            val itemModel = item.itemMeta.customModelDataComponent.strings.firstOrNull() ?: return null
+            return entries.find { it.itemModel == itemModel }
+        }
+
         fun isCoin(item: ItemStack): Boolean {
-            val itemModel = item.itemMeta.customModelDataComponent.strings.first() ?: return false
+            val itemModel = item.itemMeta.customModelDataComponent.strings.firstOrNull() ?: return false
             return Coin.toCoinType(itemModel) != null
         }
 
         fun toKromer(item: ItemStack): Int {
-            val itemModel = item.itemMeta.customModelDataComponent.strings.first() ?: return 0
+            val itemModel = item.itemMeta.customModelDataComponent.strings.firstOrNull() ?: return 0
             return (Coin.toCoinType(itemModel)?.value ?: 0) * item.amount
         }
     }
