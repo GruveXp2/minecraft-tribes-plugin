@@ -72,9 +72,13 @@ class TribeCommand : CommandExecutor {
 
             "chunk" -> {
                 p ?: return Component.text("Only players can run this command")
-
+                val tribe = Tribes.getTribe(p)
                 if (args.size == 1) {
-                    return Component.text("Your tribe has a size of x chunks.").appendNewline()
+                    tribe ?: return Component.text("You currently dont have a tribe, run ")
+                        .append(Component.text("/tribe create", NamedTextColor.AQUA))
+                        .append(Component.text(" to create a tribe and start claiming chunks"))
+                    val totalChunks = Claims.getTotalChunks(tribe)
+                    return Component.text("Your tribe has a size of $totalChunks chunks.").appendNewline()
                         .append(Component.text("/tribe chunk claim", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
                             .clickEvent(ClickEvent.runCommand("/tribe chunk claim"))
                         ).append(Component.text(" to claim the chunk youre standing in")).appendNewline()
@@ -90,7 +94,8 @@ class TribeCommand : CommandExecutor {
                 }
                 when (val oper = args[1]) {
                     "claim" -> {
-                        val tribe = Tribes.getTribe(p) ?: return Component.text("You need to create a tribe to be able to claim")
+                        tribe ?: return Component.text("You need to create a tribe to be able to claim")
+
                         val claimInfo = Claims.getInfo(tribe, p.chunk.x, p.chunk.z)
                         when (claimInfo) {
                             is ClaimInfo.AlreadyClaimed -> return Component.text("This chunk is already claimed by ").append(claimInfo.owner?.displayName ?: Component.text("nobody"))
