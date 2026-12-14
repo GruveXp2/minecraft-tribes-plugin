@@ -7,7 +7,9 @@ import org.bukkit.Chunk
 import org.bukkit.Location
 import org.bukkit.entity.Player
 import java.time.Instant
-import kotlin.collections.set
+import kotlin.math.ceil
+import kotlin.math.hypot
+import kotlin.math.pow
 
 object Claims {
     var chunkEpoch = 0
@@ -59,10 +61,25 @@ object Claims {
             Component.empty()
                 .append(tribe.displayName)
                 .append(Component.text(" has claimed chunk at "))
-                .append(Component.text("${chunkKey % 0xffffffffL} ${chunkKey / 0xffffffffL}", NamedTextColor.AQUA))
+                .append(Component.text("${chunkKey.toInt()} ${chunkKey shr 32}", NamedTextColor.AQUA))
                 .append(Component.text(" for "))
-                .append(Component.text("0 kr", NamedTextColor.GREEN))
+                .append(Component.text("x kr (payment WIP, free for now)", NamedTextColor.GREEN))
         )
         return true
+    }
+
+    fun calcDistance(tribe: Tribe, chunkX: Int, chunkZ: Int): Double {
+        val chunkKeys = claims.filter { it.value.tribeId == tribe.playerId }
+            .map { it.key }
+        if (chunkKeys.isEmpty()) return 0.0
+
+        val centerX = chunkKeys.sumOf { it.toInt() } / chunkKeys.size
+        val centerZ = chunkKeys.sumOf { it shr 32 } / chunkKeys.size
+        return hypot((chunkX - centerX).toDouble(), (chunkZ - centerZ).toDouble()) * 16 // chunk -> block
+    }
+
+    fun calcDistancePrice(tribe: Tribe, chunkX: Int, chunkZ: Int): Int {
+        val distanceToCenter = calcDistance(tribe, chunkX, chunkZ)
+        return ceil(distanceToCenter.pow(1.5) / 25).toInt()
     }
 }

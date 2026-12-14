@@ -96,9 +96,12 @@ class TribeCommand : CommandExecutor {
                             return if (owner == tribe) Component.text("You already own this chunk!", NamedTextColor.YELLOW)
                             else Component.text("This chunk is already claimed by ").append(owner?.displayName ?: Component.text("nobody"))
                         }
+                        val distancePrice = Claims.calcDistancePrice(tribe, p.chunk.x, p.chunk.z)
+                        val distance = Claims.calcDistance(tribe, p.chunk.x, p.chunk.z)
                         if (args.size == 2) {
+                            val distanceStr = "%.1f".format(distance)
                             return Component.text("This chunk will cost a total of ")
-                                .append(Component.text("x kr (y kr distance, z kr total size)", NamedTextColor.GREEN)).appendNewline()
+                                .append(Component.text("x kr ($distancePrice kr (${distanceStr}m radius) + z kr (æ total chunks))", NamedTextColor.GREEN)).appendNewline()
                                 .append(
                                     Component.text("Click here", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
                                         .clickEvent(ClickEvent.runCommand("/tribe chunk claim confirm"))
@@ -107,8 +110,14 @@ class TribeCommand : CommandExecutor {
                         }
                         return when (val claimOper = args[2]) {
                             "confirm" -> {
+                                val carriedKromers = tribe.carriedKromers
+                                val canAfford = carriedKromers <= distancePrice // + totalChunksPrice
+                                if (!canAfford) return Component.text("Cant claim this chunk, not enough kromer. You need ${distancePrice - carriedKromers} kr move")
+
                                 val success = Claims.claimChunk(Chunk.getChunkKey(p.location), tribe)
-                                if (success) Component.text("WIP. will check if the player has enough monni in inv (else give a poverty error), and then claim the chunk")
+                                if (success) {
+                                    Component.text("Chunk was claimed sucessfuly")
+                                }
                                 else Component.text("Cant claim this chunk, its already claimed")
                             }
                             else -> Component.text("invalid command argument '$claimOper'", NamedTextColor.RED)
