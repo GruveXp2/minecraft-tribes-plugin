@@ -66,7 +66,7 @@ object Claims {
         if (carriedKromer < totalPrice) return ClaimResult.CantAfford(totalPrice - carriedKromer)
 
         Tribes.payKromersToPool(tribe, totalPrice)
-        claims[chunkKey] = ChunkClaim(tribe.playerId, Instant.now().epochSecond, chunkEpoch)
+        claims[chunkKey] = ChunkClaim(tribe.playerId, Instant.now().epochSecond, chunkEpoch, totalPrice)
 
         Bukkit.broadcast(
             Component.empty()
