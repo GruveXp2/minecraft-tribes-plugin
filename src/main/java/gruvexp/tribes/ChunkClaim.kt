@@ -11,5 +11,5 @@ data class ChunkClaim(
 ) { // claim time is unix epoch
     @get:JsonIgnore
     val tribe
-        get() =  Tribes.getTribe(tribeId)
+        get() =  Tribes.getTribe(tribeId)!!
 }

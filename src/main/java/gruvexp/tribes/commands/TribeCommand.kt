@@ -153,7 +153,44 @@ class TribeCommand : CommandExecutor {
                         Claims.toggleChunkVisualization(p)
                         return Component.text("Successfully toggled chunk visualization")
                     }
-                    "buy" -> return Component.text("This subcommand hasnt been added yet", NamedTextColor.YELLOW)
+                    "buy" -> {
+                        tribe ?: return Component.text("You need to create a tribe to buy chunks")
+
+                        if (args.size == 2) {
+                            val buyInfo = Claims.getBuyInfo(tribe, p.chunk.x, p.chunk.z)
+                            when (buyInfo) {
+                                Claims.BuyInfo.AlreadyOwned -> return Component.text("You already own this chunk", NamedTextColor.YELLOW)
+                                Claims.BuyInfo.Nether -> return Component.text("Nether chunks cant be bought at the moment", NamedTextColor.YELLOW)
+                                Claims.BuyInfo.NotClaimed -> return Component.text("This chunk is not owned by anyone", NamedTextColor.YELLOW)
+                                is Claims.BuyInfo.Ok -> {
+                                    val green = NamedTextColor.GREEN
+                                    val red = NamedTextColor.RED
+                                    val white = NamedTextColor.WHITE
+                                    val valueChange = buyInfo.newValue - buyInfo.currentValue
+                                    val changeColor = if (valueChange > 0) green else if (valueChange < 0) red else white
+
+                                    val toPay =
+                                        if (valueChange > 0) Component.text("You will have to pay a fee of ")
+                                            .append(Component.text("$valueChange kr", red))
+                                            .append(Component.text(" for the value increase"))
+                                        else if (valueChange < 0) Component.text("The owner will receive")
+                                            .append(Component.text("${valueChange/2} kr", green))
+                                            .append(Component.text(" extra compensation for the value drop"))
+                                        else Component.text("No change of value")
+
+                                    return Component.text("When buying, the chunk will change value: ")
+                                        .append(Component.text("${buyInfo.currentValue} kr", green))
+                                        .append(Component.text(" -> ", changeColor))
+                                        .append(Component.text("${buyInfo.newValue} kr", green)).appendNewline()
+                                        .append(toPay)
+                                        .append(Component.text("Click here", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
+                                            .clickEvent(ClickEvent.runCommand("/tribe chunk buy confirm")))
+                                        .append(Component.text(" to confirm and send a buy request"))
+                                }
+                            }
+                        }
+                        return Component.text("confirming buy request coming soon")
+                    }
                     "sell" -> return Component.text("This subcommand hasnt been added yet", NamedTextColor.YELLOW)
                     else -> return Component.text("invalid command argument '$oper'", NamedTextColor.RED)
                         .append(Component.text(" Must be [claim|view|buy|sell]", NamedTextColor.YELLOW))

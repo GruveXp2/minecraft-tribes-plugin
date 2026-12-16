@@ -123,7 +123,7 @@ object Claims {
     }
 
     fun calcDistance(tribe: Tribe, chunkX: Int, chunkZ: Int): Double {
-        val chunkKeys = claims.filter { it.value.tribeId == tribe.playerId }
+        val chunkKeys = claims.filter { it.value.tribe == tribe }
             .map { it.key }
         if (chunkKeys.isEmpty()) return 0.0
 
@@ -145,6 +145,26 @@ object Claims {
         return getTotalChunks(tribe) / 5 // placeholder
     }
 
+    fun calcTotalPrice(tribe: Tribe, chunkX: Int, chunkZ: Int): Int {
+        return calcDistancePrice(tribe, chunkX, chunkZ) + calcTotalChunksPrice(tribe)
+    }
+
+    fun getBuyInfo(tribe: Tribe, chunkX: Int, chunkZ: Int): BuyInfo {
+        val p = Bukkit.getPlayer(tribe.playerId)
+        if (p != null && p.world.environment == World.Environment.NETHER) {
+            return BuyInfo.Nether
+        }
+        val chunkKey = Chunk.getChunkKey(chunkX, chunkZ)
+        val claim = claims[chunkKey] ?: return BuyInfo.NotClaimed
+        val owner = claim.tribe
+        if (owner == tribe) return BuyInfo.AlreadyOwned
+
+        val newValue = calcTotalPrice(tribe, chunkX, chunkZ)
+        val currentValue = calcTotalPrice(owner, chunkX, chunkZ)
+
+        return BuyInfo.Ok(currentValue, newValue, owner)
+    }
+
     sealed interface ClaimResult {
         data class Success(val cost: Int) : ClaimResult
         data class AlreadyClaimed(val owner: Tribe?) : ClaimResult
@@ -158,5 +178,12 @@ object Claims {
         data class Nether(val claimedOverWorldChunks: Int) : ClaimInfo
         data class AlreadyClaimed(val owner: Tribe?) : ClaimInfo
         data object AlreadyOwned : ClaimInfo
+    }
+
+    sealed interface BuyInfo {
+        data class Ok(val currentValue: Int, val newValue: Int, val owner: Tribe) : BuyInfo
+        data object Nether : BuyInfo
+        data object NotClaimed : BuyInfo
+        data object AlreadyOwned : BuyInfo
     }
 }
