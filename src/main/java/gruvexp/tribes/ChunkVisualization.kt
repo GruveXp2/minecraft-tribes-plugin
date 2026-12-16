@@ -26,11 +26,11 @@ class ChunkVisualization(val p: Player) : BukkitRunnable() {
         playerOriginY = p.location.blockY - 8
         //                                                                                                                                                   ||
         val updatedXChunks = (-1..1).flatMap { z -> (0..1).mapNotNull { x -> // middle and top&bottom chunk, each sideplane:             like this: ||
-            if (Claims.getChunk(playerChunk.x + x, playerChunk.z + z)?.tribeId != Claims.getChunk(playerChunk.x + x - 1, playerChunk.z + z)?.tribeId) // ||
+            if (Claims.getClaim(playerChunk.x + x, playerChunk.z + z)?.tribeId != Claims.getClaim(playerChunk.x + x - 1, playerChunk.z + z)?.tribeId) // ||
                 playerChunk.getRelative(x, z) else null
         } }
         val updatedZChunks = (-1..1).flatMap { x -> (0..1).mapNotNull { z -> // middle and left&right chunk, each top&bottom (like this: = = =)
-            if (Claims.getChunk(playerChunk.x + x, playerChunk.z + z)?.tribeId != Claims.getChunk(playerChunk.x + x, playerChunk.z + z - 1)?.tribeId)
+            if (Claims.getClaim(playerChunk.x + x, playerChunk.z + z)?.tribeId != Claims.getClaim(playerChunk.x + x, playerChunk.z + z - 1)?.tribeId)
                 playerChunk.getRelative(x, z) else null
         } }
         xPlanes.keys.retainAll { it in updatedXChunks }
@@ -75,8 +75,9 @@ class ChunkVisualization(val p: Player) : BukkitRunnable() {
         inner class PlaneSide(chunk: Chunk, val isPositive: Boolean) {
 
             val relevantChunk = if (isPositive) chunk else chunk.getRelative(normalDir.oppositeFace)
-            var isClaimed = Claims.getChunk(relevantChunk) != null
-            var claimColor: Color? = Claims.getChunk(relevantChunk)?.tribe?.color?.value()?.let { Color.fromRGB(it) }
+            val relevantClaim = Claims.getClaim(relevantChunk)
+            var isClaimed = relevantClaim != null
+            var claimColor: Color? = relevantClaim?.tribe?.color?.value()?.let { Color.fromRGB(it) }
 
             val originX = chunk.x * 16 + if (!isPositive && !goesAlongX) - 1 else 0
             val originZ = chunk.z * 16 + if (!isPositive && goesAlongX) - 1 else 0
@@ -85,8 +86,9 @@ class ChunkVisualization(val p: Player) : BukkitRunnable() {
             val verticalLines = Array(16) { IntArray(16) }
 
             fun update() {
-                isClaimed = Claims.getChunk(relevantChunk) != null
-                claimColor = Claims.getChunk(relevantChunk)?.tribe?.color?.value()?.let { Color.fromRGB(it) }
+                val relevantClaim = Claims.getClaim(relevantChunk)
+                isClaimed = relevantClaim != null
+                claimColor = relevantClaim?.tribe?.color?.value()?.let { Color.fromRGB(it) }
                 var currentBlockY = Main.WORLD.getBlockAt(originX, playerOriginY, originZ)
                 for (y in 0..15) {
                     var currentBlockD = currentBlockY

@@ -94,13 +94,13 @@ class TribeCommand : CommandExecutor {
                         ).append(Component.text(" to buy the chunk youre standing in from another player")).appendNewline()
                         .append(Component.text("/tribe chunk sell", AQUA, TextDecoration.UNDERLINED)
                             .clickEvent(ClickEvent.runCommand("/tribe chunk sell"))
-                        ).append(Component.text(" to sell the chunk youre standing in")).appendNewline()
+                        ).append(Component.text(" to sell the chunk youre standing in to the server")).appendNewline()
                 }
                 when (val oper = args[1]) {
                     "claim" -> {
                         tribe ?: return Component.text("You need to create a tribe to be able to claim")
 
-                        val claimInfo = Claims.getInfo(tribe, p.chunk.x, p.chunk.z)
+                        val claimInfo = Claims.getInfo(tribe, p.chunk)
                         when (claimInfo) {
                             is ClaimInfo.AlreadyClaimed -> return Component.text("This chunk is already claimed by ").append(claimInfo.owner?.displayName ?: Component.text("nobody"))
 
@@ -121,7 +121,7 @@ class TribeCommand : CommandExecutor {
 
                             is ClaimInfo.Nether -> {
                                 val claimed = claimInfo.claimedOverWorldChunks
-                                val status = // TODO! make json save who claimed it on claim, permanently, so noone else can take over when reaching 25%. also to show if other claimed it. CLAIMED BY in orange/gold
+                                val status = // TODO! make json save who claimed it on claim, permanently, so noone else can take over when reaching 25%. also to show if other claimed it. CLAIMED BY in green/orange/gold
                                     if (claimed >= 25) Component.text("CLAIMED", GREEN)
                                     else if (claimed == 0) Component.text("UNCLAIMED", RED)
                                     else Component.text("UNCLAIMED", YELLOW)
@@ -132,7 +132,7 @@ class TribeCommand : CommandExecutor {
                         }
                         return when (val claimOper = args[2]) {
                             "confirm" -> {
-                                val result = Claims.claimChunk(p.chunk, tribe)
+                                val result = Claims.claimChunk(tribe, p.chunk)
                                 when (result) {
                                     is ClaimResult.AlreadyClaimed -> Component.text("This chunk is already claimed by ")
                                         .append(result.owner?.displayName ?: Component.text("nobody"))
@@ -165,7 +165,7 @@ class TribeCommand : CommandExecutor {
                         tribe ?: return Component.text("You need to create a tribe to buy chunks")
 
                         if (args.size == 2) {
-                            val buyInfo = Claims.getBuyInfo(tribe, p.chunk.x, p.chunk.z)
+                            val buyInfo = Claims.getBuyInfo(tribe, p.chunk)
                             when (buyInfo) {
                                 Claims.BuyInfo.AlreadyOwned -> return Component.text("You already own this chunk", YELLOW)
                                 Claims.BuyInfo.Nether -> return Component.text("Nether chunks cant be bought at the moment", YELLOW)
