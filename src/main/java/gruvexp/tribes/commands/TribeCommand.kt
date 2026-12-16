@@ -3,6 +3,8 @@ package gruvexp.tribes.commands
 import gruvexp.tribes.Claims
 import gruvexp.tribes.Claims.ClaimInfo
 import gruvexp.tribes.Claims.ClaimResult
+import gruvexp.tribes.Claims.BuyInfo
+import gruvexp.tribes.Claims.BuyRequestResult
 import gruvexp.tribes.Main
 import gruvexp.tribes.Tribe
 import gruvexp.tribes.Tribes
@@ -167,10 +169,10 @@ class TribeCommand : CommandExecutor {
                         if (args.size == 2) {
                             val buyInfo = Claims.getBuyInfo(tribe, p.chunk)
                             when (buyInfo) {
-                                Claims.BuyInfo.AlreadyOwned -> return Component.text("You already own this chunk", YELLOW)
-                                Claims.BuyInfo.Nether -> return Component.text("Nether chunks cant be bought at the moment", YELLOW)
-                                Claims.BuyInfo.NotClaimed -> return Component.text("This chunk is not owned by anyone", YELLOW)
-                                is Claims.BuyInfo.Ok -> {
+                                BuyInfo.AlreadyOwned -> return Component.text("You already own this chunk", YELLOW)
+                                BuyInfo.Nether -> return Component.text("Nether chunks cant be bought at the moment", YELLOW)
+                                BuyInfo.NotClaimed -> return Component.text("This chunk is not owned by anyone", YELLOW)
+                                is BuyInfo.Ok -> {
                                     val valueChange = buyInfo.newValue - buyInfo.currentValue
                                     val changeColor = if (valueChange > 0) GREEN else if (valueChange < 0) RED else WHITE
 
@@ -194,7 +196,36 @@ class TribeCommand : CommandExecutor {
                                 }
                             }
                         }
-                        return Component.text("confirming buy request coming soon")
+                        return when (val claimOper = args[2]) {
+                            "confirm" -> {
+                                val result = Claims.sendBuyRequest(tribe, p.chunk)
+                                when (result) {
+                                    is BuyRequestResult.Success -> Component.text("Successfully sent buy request to ")
+                                        .append(result.owner.displayName)
+
+                                    BuyRequestResult.Nether -> Component.text("You can only buy chunks in the Overworld at the moment, " +
+                                            "you can contact the server admins to make them prioritize adding it. You still have to own atleast 25% of the corresponding overworld chunks", YELLOW)
+
+                                    BuyRequestResult.AlreadyOwned -> Component.text("You already own this chunk!", YELLOW)
+
+                                    BuyRequestResult.NotClaimed -> Component.text("This chunk isnt owned by anyone! " +
+                                            "Run /tribe chunk claim to claim it from the server", YELLOW)
+                                    is BuyRequestResult.CantAfford -> Component.text("Claiming this chunk requires a fee as the chunkvalue increases, you are missing ", YELLOW)
+                                        .append(Component.text("${result.missing} kr", GREEN))
+
+                                    is BuyRequestResult.NotEnoughNeighbors -> {
+                                        val color = if (result.neighbors == 0) RED else YELLOW
+                                        Component.text("Cant buy chunk, it isnt close enough to your other claims!", YELLOW)
+                                            .append(Component.text("total chunks: ${Claims.getTotalChunks(tribe)}, neighboring claims: ", WHITE))
+                                            .append(Component.text("${result.neighbors}/${result.required}", color))
+                                    }
+
+                                    is BuyRequestResult.OwnerNotOnline -> Component.text("Cant send buy request right now, the owner is not online", YELLOW)
+                                }
+                            }
+                            else -> Component.text("invalid command argument '$claimOper'", RED)
+                                .append(Component.text(" Must be [confirm] (will prob add more subcommands like claim info, that shows info and history of the claim)", YELLOW))
+                        }
                     }
                     "sell" -> return Component.text("This subcommand hasnt been added yet", YELLOW)
                     else -> return Component.text("invalid command argument '$oper'", RED)

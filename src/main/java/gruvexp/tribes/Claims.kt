@@ -57,12 +57,7 @@ object Claims {
 
         if (chunk.world.environment != World.Environment.NORMAL) return ClaimResult.WrongDimension
 
-        val neighbors = claims.filter { it.value.tribe == tribe }
-            .keys.count {
-                val itX = it.toInt()
-                val itZ = it shr 32
-                abs(itX - chunk.x) <= 1 && abs(itZ - chunk.z) <= 1
-            }
+        val neighbors = getAdjacentClaims(tribe, chunk)
         when (getTotalChunks(tribe)) {
             1 -> if (neighbors == 0) return ClaimResult.NotEnoughNeighbors(neighbors, 1)
             2,3,4 -> if (neighbors < 2) return ClaimResult.NotEnoughNeighbors(neighbors, 2)
@@ -139,6 +134,15 @@ object Claims {
         return calcDistancePrice(tribe, chunk) + calcTotalChunksPrice(tribe)
     }
 
+    fun getAdjacentClaims(tribe: Tribe, chunk: Chunk): Int {
+        return claims.filter { it.value.tribe == tribe }
+            .keys.count {
+                val itX = it.toInt()
+                val itZ = it shr 32
+                abs(itX - chunk.x) <= 1 && abs(itZ - chunk.z) <= 1
+            }
+    }
+
     fun getBuyInfo(tribe: Tribe, chunk: Chunk): BuyInfo {
         if (chunk.world.environment == World.Environment.NETHER) return BuyInfo.Nether
 
@@ -153,12 +157,36 @@ object Claims {
         return BuyInfo.Ok(currentValue, newValue, owner)
     }
 
-    sealed interface ClaimResult {
-        data class Success(val cost: Int) : ClaimResult
-        data class AlreadyClaimed(val owner: Tribe?) : ClaimResult
-        data class CantAfford(val missing: Int) : ClaimResult
-        data class NotEnoughNeighbors(val neighbors: Int, val required: Int) : ClaimResult
-        data object WrongDimension : ClaimResult
+    fun sendBuyRequest(tribe: Tribe, chunk: Chunk): BuyRequestResult {
+        if (chunk.world.environment == World.Environment.NETHER) return BuyRequestResult.Nether
+
+        val chunkKey = Chunk.getChunkKey(chunk.x, chunk.z)
+        val claim = claims[chunkKey] ?: return BuyRequestResult.NotClaimed
+        val owner = claim.tribe
+        if (owner == tribe) return BuyRequestResult.AlreadyOwned
+
+        val neighbors = getAdjacentClaims(tribe, chunk)
+        when (getTotalChunks(tribe)) {
+            1 -> if (neighbors == 0) return BuyRequestResult.NotEnoughNeighbors(neighbors, 1)
+            2,3,4 -> if (neighbors < 2) return BuyRequestResult.NotEnoughNeighbors(neighbors, 2)
+            else -> if (neighbors < 3) return BuyRequestResult.NotEnoughNeighbors(neighbors, 3)
+        }
+
+
+        val newValue = calcTotalPrice(tribe, chunk)
+        val currentValue = calcTotalPrice(owner, chunk)
+
+        val valueChange = newValue - currentValue
+        if (valueChange > 0) {
+            val carriedKromer = tribe.carriedKromer
+            if (carriedKromer < valueChange) return BuyRequestResult.CantAfford(valueChange - carriedKromer)
+        }
+
+        val ownerPlayer = Bukkit.getPlayer(owner.playerId) ?: return BuyRequestResult.OwnerNotOnline
+
+        ownerPlayer.sendMessage(Component.text("Insert buy request here from ${tribe.name}"))
+        //TODO save req in memory here and also in the sucesfuly sent req, should be [cancel] button and this should work aswell, also remove them when not in use etc or someone leaves many things
+        return BuyRequestResult.Success(owner)
     }
 
     sealed interface ClaimInfo {
@@ -168,10 +196,28 @@ object Claims {
         data object AlreadyOwned : ClaimInfo
     }
 
+    sealed interface ClaimResult {
+        data class Success(val cost: Int) : ClaimResult
+        data object WrongDimension : ClaimResult
+        data class AlreadyClaimed(val owner: Tribe?) : ClaimResult
+        data class CantAfford(val missing: Int) : ClaimResult
+        data class NotEnoughNeighbors(val neighbors: Int, val required: Int) : ClaimResult
+    }
+
     sealed interface BuyInfo {
         data class Ok(val currentValue: Int, val newValue: Int, val owner: Tribe) : BuyInfo
         data object Nether : BuyInfo
         data object NotClaimed : BuyInfo
         data object AlreadyOwned : BuyInfo
+    }
+
+    sealed interface BuyRequestResult {
+        data class Success(val owner: Tribe) : BuyRequestResult
+        data object Nether : BuyRequestResult
+        data object NotClaimed : BuyRequestResult
+        data object AlreadyOwned : BuyRequestResult
+        data class CantAfford(val missing: Int) : BuyRequestResult
+        data class NotEnoughNeighbors(val neighbors: Int, val required: Int) : BuyRequestResult
+        data object OwnerNotOnline : BuyRequestResult
     }
 }
