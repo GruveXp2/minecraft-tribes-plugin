@@ -17,6 +17,7 @@ import net.kyori.adventure.text.format.NamedTextColor.AQUA
 import net.kyori.adventure.text.format.NamedTextColor.RED
 import net.kyori.adventure.text.format.NamedTextColor.YELLOW
 import net.kyori.adventure.text.format.NamedTextColor.WHITE
+import net.kyori.adventure.text.format.NamedTextColor.GOLD
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Bukkit
 import org.bukkit.command.Command
@@ -228,6 +229,28 @@ class TribeCommand : CommandExecutor {
                         }
                     }
                     "sell" -> return Component.text("This subcommand hasnt been added yet", YELLOW)
+                    "accept_offer" -> {
+                        if (args.size < 4) return Component.text("You need to specify player uuid and chunk key of the buy offer " +
+                                "(click 'accept' in the offer)", GOLD)
+
+                        val playerId = args[2]
+                        val buyer = Tribes.getTribe(playerId) ?: return Component.text("Invalid player uuid", RED)
+
+                        val chunkKey = args[3].toLongOrNull() ?: return Component.text("Invalid chunk key, must be a number", RED)
+                        val buyRequest =  Claims.getBuyRequest(buyer, chunkKey) ?: return Component.text("No buy request exist with that buyer and chunk (maybe it was canceled)", YELLOW)
+                        val result = buyRequest.accept()
+                        return when (result) {
+                            is Claims.BuyResult.Success -> Component.text("Success! Remember that the chosen price still have to be paid manually", GREEN).apply {
+                                if (result.valueChange < 0) append(Component.text("You also got extra compensation for the value loss: ")
+                                    .append(Component.text("+${-result.valueChange / 2} kr", GREEN)))
+                            }
+
+                            is Claims.BuyResult.BuyerCantAffordFees -> Component.text("Transaction failed, the buyer cant afford the fee ", YELLOW)
+                                .append(Component.text("(${result.buyerCarried}/${result.valueChange} kr)", RED))
+
+                            Claims.BuyResult.BuyerNotOnlineAndFees -> Component.text("Transaction failed, the buyer is not online to pay the fee (make them join and try again)", YELLOW)
+                        }
+                    }
                     else -> return Component.text("invalid command argument '$oper'", RED)
                         .append(Component.text(" Must be [claim|view|buy|sell]", YELLOW))
                 }

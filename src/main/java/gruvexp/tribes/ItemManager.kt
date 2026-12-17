@@ -23,7 +23,7 @@ object ItemManager { // items and recipes
         return poolCoins.getValue(coin).apply { this.amount = amount }
     }
 
-    fun toItems(kromer: Int, tribe: Tribe): List<ItemStack> { // owner = playerName
+    fun toItems(kromer: Int, tribe: Tribe): List<ItemStack> { // owner = playerName /TODO GJØR AT TRIBE KAN VÆRE NULLABLE DA BLIR DET KROMERPOOL KROMERS
         var kromersLeft = kromer
         val coins = playerCoins[tribe] ?: error("Error when making coins: owner \"${tribe.name}\" isnt registered")
         val returnedCoins = mutableListOf<ItemStack>()

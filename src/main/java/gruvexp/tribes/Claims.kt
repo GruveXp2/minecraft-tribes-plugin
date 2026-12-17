@@ -2,6 +2,9 @@ package gruvexp.tribes
 
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
+import net.kyori.adventure.text.format.NamedTextColor.GOLD
+import net.kyori.adventure.text.format.NamedTextColor.GREEN
+import net.kyori.adventure.text.format.NamedTextColor.RED
 import org.bukkit.Bukkit
 import org.bukkit.Chunk
 import org.bukkit.World
@@ -17,6 +20,8 @@ object Claims {
         private set
     val claims: Map<Long, ChunkClaim>
         field = mutableMapOf<Long, ChunkClaim>()
+
+    private val buyRequests = mutableSetOf<BuyRequest>()
 
     fun init(chunkEpoch: Int, claims: Map<Long, ChunkClaim>) {
         if (this.chunkEpoch != 0) return
@@ -189,6 +194,10 @@ object Claims {
         return BuyRequestResult.Success(owner)
     }
 
+    fun getBuyRequest(buyer: Tribe, chunkKey: Long): BuyRequest? {
+        return buyRequests.firstOrNull { it.buyer == buyer && it.chunkKey == chunkKey }
+    }
+
     sealed interface ClaimInfo {
         data class Ok(val distanceCost: Int, val distance: Double, val totalChunksCost: Int, val totalChunks: Int) : ClaimInfo
         data class Nether(val claimedOverWorldChunks: Int) : ClaimInfo
@@ -219,5 +228,51 @@ object Claims {
         data class CantAfford(val missing: Int) : BuyRequestResult
         data class NotEnoughNeighbors(val neighbors: Int, val required: Int) : BuyRequestResult
         data object OwnerNotOnline : BuyRequestResult
+    }
+
+    sealed interface BuyResult {
+        data class Success(val valueChange: Int) : BuyResult
+        data class BuyerCantAffordFees(val buyerCarried: Int, val valueChange: Int) : BuyResult
+        data object BuyerNotOnlineAndFees : BuyResult
+    }
+
+    class BuyRequest(val buyer: Tribe, val seller: Tribe, val chunkKey: Long, val currentValue: Int, val newValue: Int) {
+
+        val timeoutTask = Bukkit.getScheduler().runTaskLater(Main.plugin, Runnable {buyRequests.remove(this)}, 5 * 60 * 20)
+
+        fun cancel() {
+            timeoutTask.cancel()
+            buyRequests.remove(this)
+        }
+
+        fun accept(): BuyResult {
+            val buyerPlayer = Bukkit.getPlayer(buyer.playerId)
+
+            val valueChange = newValue - currentValue
+            val buyerCarried = buyer.carriedKromer
+            if (buyerCarried < valueChange) {
+                if (buyerPlayer == null) return BuyResult.BuyerNotOnlineAndFees
+
+                buyerPlayer.sendMessage(Component.text("Your buy request was apporoved but you cant afford the fee ", GOLD)
+                        .append(Component.text("($buyerCarried/$valueChange kr)", RED)))
+
+                return BuyResult.BuyerCantAffordFees(buyerCarried, valueChange)
+            }
+
+            if (valueChange > 0) Tribes.payKromersToPool(buyer, valueChange)
+            if (valueChange < 0) {Tribes.receiveKromersFromPool(seller, - valueChange / 2)
+
+            timeoutTask.cancel()
+            buyRequests.remove(this)
+            buyRequests.filter { it.chunkKey == chunkKey }.forEach {
+                it.cancel()
+                buyerPlayer?.sendMessage(Component.text("One of your buy offers got sold to another player", NamedTextColor.YELLOW))
+            } }
+
+            buyerPlayer?.sendMessage(Component.text("Your buy request got accepted!", GREEN))
+            if (valueChange > 0) buyerPlayer?.sendMessage(Component.text("Fee paid for value increase: $valueChange kr"))
+
+            return BuyResult.Success(valueChange)
+        }
     }
 }

@@ -61,6 +61,13 @@ object Tribes {
         addKromersToPool(amount)
     }
 
+    fun receiveKromersFromPool(receiver: Tribe, amount: Int) {
+        val coinItems = ItemManager.toItems(amount, null)
+        val receiverPlayer = Bukkit.getPlayer(receiver.playerId) ?: error("trying to give coins to player not online")
+        coinItems.forEach { receiverPlayer.inventory.addItem(it) }
+        addKromersToPool(-amount)
+    }
+
     fun saveData() {
         if (tribes.isEmpty()) {
             return
