@@ -3,7 +3,9 @@ package gruvexp.tribes
 import com.fasterxml.jackson.core.type.TypeReference
 import com.fasterxml.jackson.databind.ObjectMapper
 import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.format.NamedTextColor
+import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.*
 import org.bukkit.entity.Player
 import java.io.File
@@ -12,7 +14,7 @@ import java.io.IOException
 import java.util.UUID
 
 object Tribes {
-    // A godclass that might break every SOLID rule
+    // A class that might break some SOLID rules
     var friendlyFire: Boolean = false
     private var tribes = mutableMapOf<UUID, Tribe>()
     private val tribeIds = mutableMapOf<String, Tribe>()
@@ -21,6 +23,13 @@ object Tribes {
 
     fun addTribe(p: Player, tribe: Tribe) {
         tribes[p.uniqueId] = tribe
+        receiveKromersFromPool(tribe, 8)
+        p.sendMessage(
+            Component.text("Here are 8 starter coins! You can use them to claim your first chunk").appendNewline()
+                .append(Component.text("To claim a chunk, run "))
+                .append(Component.text("/tribe chunk claim", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
+                    .clickEvent(ClickEvent.runCommand("/tribe chunk claim")))
+        )
     }
 
     fun tribeExists(tribeID: String): Boolean {
