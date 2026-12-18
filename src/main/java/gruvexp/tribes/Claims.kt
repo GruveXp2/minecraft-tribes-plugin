@@ -1,14 +1,14 @@
 package gruvexp.tribes
 
 import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.format.NamedTextColor
-import net.kyori.adventure.text.format.NamedTextColor.GOLD
-import net.kyori.adventure.text.format.NamedTextColor.GREEN
-import net.kyori.adventure.text.format.NamedTextColor.RED
+import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Bukkit
 import org.bukkit.Chunk
 import org.bukkit.World
 import org.bukkit.entity.Player
+import java.lang.Integer.min
 import java.time.Instant
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -189,8 +189,31 @@ object Claims {
 
         val ownerPlayer = Bukkit.getPlayer(owner.playerId) ?: return BuyRequestResult.OwnerNotOnline
 
-        ownerPlayer.sendMessage(Component.text("Insert buy request here from ${tribe.name}"))
-        //TODO save req in memory here and also in the sucesfuly sent req, should be [cancel] button and this should work aswell, also remove them when not in use etc or someone leaves many things
+        buyRequests.add(BuyRequest(tribe, owner, chunkKey, currentValue, newValue))
+        val retainedValue = min(newValue, currentValue)
+        ownerPlayer.sendMessage(
+            Component.empty()
+                .append(Component.text("=====BUY OFFER=====", NamedTextColor.AQUA)).appendNewline()
+                .append(tribe.displayName)
+                .append(Component.text(" wants to buy your chunk at "))
+                .append(Component.text("${chunk.x * 16 + 8} ${chunk.z * 16 + 8}", NamedTextColor.AQUA)).appendNewline()
+                .append(Component.text("Price suggestions:")).appendNewline()
+                .append(Component.text(" - "))
+                .append(Component.text("${retainedValue / 2} kr", NamedTextColor.GOLD))
+                .append(Component.text(" (same as if you just sell to the server)")).appendNewline()
+                .append(Component.text(" - "))
+                .append(Component.text("$retainedValue kr"))
+                .append(Component.text(" (same as buyer would pay if buying from server)")).appendNewline()
+                .append(Component.text(" - "))
+                .append(Component.text("${newValue / 2} kr", NamedTextColor.GREEN))
+                .append(Component.text(" (you get 100% of the value back)")).appendNewline()
+                .append(Component.text("[DECLINE]", NamedTextColor.RED, TextDecoration.BOLD, TextDecoration.UNDERLINED)
+                    .clickEvent(ClickEvent.runCommand("/tribe chunk decline_offer ${tribe.playerId} $chunkKey")))
+                .append(Component.text("                    "))
+                .append(Component.text("[ACCEPT]", NamedTextColor.GREEN, TextDecoration.BOLD, TextDecoration.UNDERLINED)
+                    .clickEvent(ClickEvent.runCommand("/tribe chunk accept_offer ${tribe.playerId} $chunkKey")))
+        )
+
         return BuyRequestResult.Success(owner)
     }
 
@@ -245,6 +268,13 @@ object Claims {
             buyRequests.remove(this)
         }
 
+        fun decline() {
+            cancel()
+            val buyerPlayer = Bukkit.getPlayer(buyer.playerId) ?: return
+
+            buyerPlayer.sendMessage(Component.text("Your buy request was declined ", NamedTextColor.RED))
+        }
+
         fun accept(): BuyResult {
             val buyerPlayer = Bukkit.getPlayer(buyer.playerId)
 
@@ -253,23 +283,27 @@ object Claims {
             if (buyerCarried < valueChange) {
                 if (buyerPlayer == null) return BuyResult.BuyerNotOnlineAndFees
 
-                buyerPlayer.sendMessage(Component.text("Your buy request was apporoved but you cant afford the fee ", GOLD)
-                        .append(Component.text("($buyerCarried/$valueChange kr)", RED)))
+                buyerPlayer.sendMessage(Component.text("Your buy request was apporoved but you cant afford the fee ", NamedTextColor.GOLD)
+                        .append(Component.text("($buyerCarried/$valueChange kr)", NamedTextColor.RED)))
 
                 return BuyResult.BuyerCantAffordFees(buyerCarried, valueChange)
             }
 
+            val claim = claims[chunkKey] ?: error("tried to buy chunk thats no longer claimed")
+
             if (valueChange > 0) Tribes.payKromersToPool(buyer, valueChange)
-            if (valueChange < 0) {Tribes.receiveKromersFromPool(seller, - valueChange / 2)
+            if (valueChange < 0) Tribes.receiveKromersFromPool(seller, - valueChange / 2)
+
+            claims[chunkKey] = ChunkClaim(buyer.playerId, Instant.now().epochSecond, claim.chunkEpoch)
 
             timeoutTask.cancel()
             buyRequests.remove(this)
             buyRequests.filter { it.chunkKey == chunkKey }.forEach {
                 it.cancel()
-                buyerPlayer?.sendMessage(Component.text("One of your buy offers got sold to another player", NamedTextColor.YELLOW))
-            } }
+                Bukkit.getPlayer(it.buyer.playerId)?.sendMessage(Component.text("One of your buy offers got sold to another player", NamedTextColor.YELLOW))
+            }
 
-            buyerPlayer?.sendMessage(Component.text("Your buy request got accepted!", GREEN))
+            buyerPlayer?.sendMessage(Component.text("Your buy request got accepted!", NamedTextColor.GREEN))
             if (valueChange > 0) buyerPlayer?.sendMessage(Component.text("Fee paid for value increase: $valueChange kr"))
 
             return BuyResult.Success(valueChange)

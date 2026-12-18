@@ -5,6 +5,7 @@ import gruvexp.tribes.Claims.ClaimInfo
 import gruvexp.tribes.Claims.ClaimResult
 import gruvexp.tribes.Claims.BuyInfo
 import gruvexp.tribes.Claims.BuyRequestResult
+import gruvexp.tribes.Claims.BuyResult
 import gruvexp.tribes.Main
 import gruvexp.tribes.Tribe
 import gruvexp.tribes.Tribes
@@ -240,16 +241,31 @@ class TribeCommand : CommandExecutor {
                         val buyRequest =  Claims.getBuyRequest(buyer, chunkKey) ?: return Component.text("No buy request exist with that buyer and chunk (maybe it was canceled)", YELLOW)
                         val result = buyRequest.accept()
                         return when (result) {
-                            is Claims.BuyResult.Success -> Component.text("Success! Remember that the chosen price still have to be paid manually", GREEN).apply {
-                                if (result.valueChange < 0) append(Component.text("You also got extra compensation for the value loss: ")
-                                    .append(Component.text("+${-result.valueChange / 2} kr", GREEN)))
+                            is BuyResult.Success -> Component.text("Success! Remember that the chosen price still have to be paid manually", GREEN).let {
+                                if (result.valueChange < 0) it.append(Component.text("You also got extra compensation for the value loss: ")
+                                    .append(Component.text("+${-result.valueChange / 2} kr", GREEN))) else it
                             }
 
-                            is Claims.BuyResult.BuyerCantAffordFees -> Component.text("Transaction failed, the buyer cant afford the fee ", YELLOW)
+                            is BuyResult.BuyerCantAffordFees -> Component.text("Transaction failed, the buyer cant afford the fee ", YELLOW)
                                 .append(Component.text("(${result.buyerCarried}/${result.valueChange} kr)", RED))
 
-                            Claims.BuyResult.BuyerNotOnlineAndFees -> Component.text("Transaction failed, the buyer is not online to pay the fee (make them join and try again)", YELLOW)
+                            BuyResult.BuyerNotOnlineAndFees -> Component.text("Transaction failed, the buyer is not online to pay the fee (make them join and try again)", YELLOW)
                         }
+                    }
+                    "decline_offer" -> {
+                        if (args.size < 4) return Component.text("You need to specify player uuid and chunk key of the buy offer " +
+                                "(click 'decline' in the offer)", GOLD)
+
+                        val playerId = args[2]
+                        val buyer = Tribes.getTribe(playerId) ?: return Component.text("Invalid player uuid", RED)
+
+                        val chunkKey = args[3].toLongOrNull() ?: return Component.text("Invalid chunk key, must be a number", RED)
+                        val buyRequest =  Claims.getBuyRequest(buyer, chunkKey) ?: return Component.text("No buy request exist with that buyer and chunk (maybe it was canceled)", YELLOW)
+                        buyRequest.decline()
+
+                        return Component.text("Buy request from ")
+                            .append(buyer.displayName)
+                            .append(Component.text(" was declined"))
                     }
                     else -> return Component.text("invalid command argument '$oper'", RED)
                         .append(Component.text(" Must be [claim|view|buy|sell]", YELLOW))
