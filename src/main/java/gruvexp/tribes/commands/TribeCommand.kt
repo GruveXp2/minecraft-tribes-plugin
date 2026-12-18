@@ -75,6 +75,8 @@ class TribeCommand : CommandExecutor {
                         it.append(tribe.displayName)
                         it.append(Component.text(" (${tribe.playerName}): "))
                         it.append(Component.text("${tribe.kromerBalance} kr", GREEN))
+                        it.append(Component.text(", territory: "))
+                        it.append(Component.text("${tribe.totalChunks} chunks", AQUA))
                         it.appendNewline()
                     }
                 }.build()
@@ -87,8 +89,8 @@ class TribeCommand : CommandExecutor {
                     tribe ?: return Component.text("You currently dont have a tribe, run ")
                         .append(Component.text("/tribe create", AQUA))
                         .append(Component.text(" to create a tribe and start claiming chunks"))
-                    val totalChunks = Claims.getTotalChunks(tribe)
-                    return Component.text("Your tribe has a size of $totalChunks chunks.").appendNewline()
+
+                    return Component.text("Your tribe has a size of ${tribe.totalChunks} chunks.").appendNewline()
                         .append(Component.text("/tribe chunk claim", AQUA, TextDecoration.UNDERLINED)
                             .clickEvent(ClickEvent.runCommand("/tribe chunk claim"))
                         ).append(Component.text(" to claim the chunk youre standing in")).appendNewline()
@@ -152,7 +154,7 @@ class TribeCommand : CommandExecutor {
                                     is ClaimResult.NotEnoughNeighbors -> {
                                         val color = if (result.neighbors == 0) RED else YELLOW
                                         Component.text("Cant claim chunk, it isnt close enough to your other claims!", YELLOW)
-                                            .append(Component.text("total chunks: ${Claims.getTotalChunks(tribe)}, neighboring claims: ", WHITE))
+                                            .append(Component.text("total chunks: ${tribe.totalChunks}, neighboring claims: ", WHITE))
                                             .append(Component.text("${result.neighbors}/${result.required}", color))
                                     }
 
@@ -220,7 +222,7 @@ class TribeCommand : CommandExecutor {
                                     is BuyRequestResult.NotEnoughNeighbors -> {
                                         val color = if (result.neighbors == 0) RED else YELLOW
                                         Component.text("Cant buy chunk, it isnt close enough to your other claims!", YELLOW)
-                                            .append(Component.text("total chunks: ${Claims.getTotalChunks(tribe)}, neighboring claims: ", WHITE))
+                                            .append(Component.text("total chunks: ${tribe.totalChunks}, neighboring claims: ", WHITE))
                                             .append(Component.text("${result.neighbors}/${result.required}", color))
                                     }
 
