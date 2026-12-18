@@ -37,6 +37,7 @@ class Tribe(
     var kromerBalance: Int = 0
         private set
 
+    @get:JsonIgnore
     val totalChunks: Int
         get() = Claims.getTotalChunks(this)
 
