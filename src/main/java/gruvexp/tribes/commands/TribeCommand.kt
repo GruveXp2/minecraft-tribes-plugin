@@ -183,10 +183,10 @@ class TribeCommand : CommandExecutor {
                                     val changeColor = if (valueChange > 0) GREEN else if (valueChange < 0) RED else WHITE
 
                                     val toPayComponent =
-                                        if (valueChange > 0) Component.text("You will have to pay a fee of ")
+                                        if (valueChange > 0) Component.text("- You will have to pay a fee of ")
                                             .append(Component.text("$valueChange kr", RED))
                                             .append(Component.text(" for the value increase"))
-                                        else if (valueChange < 0) Component.text("The owner will receive")
+                                        else if (valueChange < 0) Component.text("- The owner will receive")
                                             .append(Component.text("${valueChange/2} kr", GREEN))
                                             .append(Component.text(" extra compensation for the value drop"))
                                         else Component.text("No change of value")
@@ -195,7 +195,7 @@ class TribeCommand : CommandExecutor {
                                         .append(Component.text("${buyInfo.currentValue} kr", GREEN))
                                         .append(Component.text(" -> ", changeColor))
                                         .append(Component.text("${buyInfo.newValue} kr", GREEN)).appendNewline()
-                                        .append(toPayComponent)
+                                        .append(toPayComponent).appendNewline()
                                         .append(Component.text("Click here", AQUA, TextDecoration.UNDERLINED)
                                             .clickEvent(ClickEvent.runCommand("/tribe chunk buy confirm")))
                                         .append(Component.text(" to confirm and send a buy request"))
