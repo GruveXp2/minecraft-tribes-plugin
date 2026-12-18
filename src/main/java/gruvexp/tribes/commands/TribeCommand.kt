@@ -21,6 +21,7 @@ import net.kyori.adventure.text.format.NamedTextColor.RED
 import net.kyori.adventure.text.format.NamedTextColor.YELLOW
 import net.kyori.adventure.text.format.NamedTextColor.WHITE
 import net.kyori.adventure.text.format.NamedTextColor.GOLD
+import net.kyori.adventure.text.format.NamedTextColor.GRAY
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Bukkit
 import org.bukkit.command.Command
@@ -117,7 +118,9 @@ class TribeCommand : CommandExecutor {
                             is ClaimInfo.Ok -> if (args.size == 2) {
                                 val distanceStr = "%.1f".format(claimInfo.distance)
                                 val totalCost = claimInfo.distanceCost + claimInfo.totalChunksCost
-                                return Component.text("This chunk will cost a total of ")
+                                return Component.empty()
+                                    .append(Component.text("=====Claiming chunk=====", AQUA, TextDecoration.BOLD))
+                                    .append(Component.text("This chunk will cost a total of "))
                                     .append(Component.text("$totalCost kr", GREEN)).appendNewline()
                                     .append(Component.text(" = ${claimInfo.distanceCost}", GREEN))
                                     .append(Component.text(" (${distanceStr}m radius)", GRAY))
@@ -192,7 +195,9 @@ class TribeCommand : CommandExecutor {
                                             .append(Component.text(" extra compensation for the value drop"))
                                         else Component.text("No change of value")
 
-                                    return Component.text("When buying, the chunk will change value: ")
+                                    return Component.empty()
+                                        .append(Component.text("=====Requesting to buy chunk=====", GREEN, TextDecoration.BOLD))
+                                        .append(Component.text("When buying, the chunk will change value: "))
                                         .append(Component.text("${buyInfo.currentValue} kr", GREEN))
                                         .append(Component.text(" -> ", changeColor))
                                         .append(Component.text("${buyInfo.newValue} kr", GREEN)).appendNewline()
@@ -239,13 +244,14 @@ class TribeCommand : CommandExecutor {
 
                         val sellInfo = Claims.getSellInfo(tribe, p.chunk)
                         if (args.size == 2) return when (sellInfo) {
-                            is SellInfo.Ok -> {
-                                Component.text("By selling this chunk to the server, you will get 50% of the value back: ")
-                                    .append(Component.text("${sellInfo.sellValue} kr", GREEN)).appendNewline()
-                                    .append(Component.text("Click here", AQUA, TextDecoration.UNDERLINED)
-                                        .clickEvent(ClickEvent.runCommand("/tribe chunk sell confirm")))
-                                    .append(Component.text(" to confirm and sell the chunk (you must stand in the chunk while confirming)"))
-                            }
+                            is SellInfo.Ok -> Component.empty()
+                                .append(Component.text("=====Selling chunk to server=====", RED, TextDecoration.BOLD))
+                                .append(Component.text("Selling this chunk will return 50% of the value: "))
+                                .append(Component.text("${sellInfo.sellValue} kr", GREEN)).appendNewline()
+                                .append(Component.text("Click here", AQUA, TextDecoration.UNDERLINED)
+                                    .clickEvent(ClickEvent.runCommand("/tribe chunk sell confirm")))
+                                .append(Component.text(" to confirm and sell the chunk (you must stand in the chunk while confirming)"))
+
                             SellInfo.Nether -> Component.text("You cant sell chunks in the nether, they are claimed permanently", YELLOW)
                             is SellInfo.AlreadyClaimed -> Component.text("You cant sell others chunks xd (owned by ${sellInfo.owner?.name ?: "deleted_used"})", YELLOW)
                             SellInfo.NotClaimed -> Component.text("This chunk isnt claimed and cant be sold", YELLOW)
