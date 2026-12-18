@@ -302,6 +302,16 @@ object Claims {
                 it.cancel()
                 Bukkit.getPlayer(it.buyer.playerId)?.sendMessage(Component.text("One of your buy offers got sold to another player", NamedTextColor.YELLOW))
             }
+            val chunkX = chunkKey.toInt()
+            val chunkZ = chunkKey shr 32
+            Bukkit.broadcast(
+                Component.empty()
+                    .append(buyer.displayName)
+                    .append(Component.text(" bought chunk (${chunkX}, ${chunkZ}) from"))
+                    .append(seller.displayName)
+                    .append(Component.text(" at "))
+                    .append(Component.text("${chunkX * 16 + 8} ${chunkZ * 16 + 8}", NamedTextColor.AQUA))
+            )
 
             buyerPlayer?.sendMessage(Component.text("Your buy request got accepted!", NamedTextColor.GREEN))
             if (valueChange > 0) buyerPlayer?.sendMessage(Component.text("Fee paid for value increase: $valueChange kr"))
