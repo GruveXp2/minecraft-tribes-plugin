@@ -221,6 +221,41 @@ object Claims {
         return buyRequests.firstOrNull { it.buyer == buyer && it.chunkKey == chunkKey }
     }
 
+    fun getSellInfo(seller: Tribe, chunk: Chunk): SellInfo {
+        if (chunk.world.environment == World.Environment.NETHER) return SellInfo.Nether
+
+        val claim = claims[chunk.chunkKey] ?: return SellInfo.NotClaimed
+
+        if (claim.tribe != seller) return SellInfo.AlreadyClaimed(claim.tribe)
+
+        val chunkValue = calcTotalPrice(seller, chunk)
+        return SellInfo.Ok(chunkValue / 2)
+    }
+
+    fun sellChunk(seller: Tribe, chunk: Chunk): SellResult {
+        if (chunk.world.environment == World.Environment.NETHER) return SellResult.Nether
+
+        val claim = claims[chunk.chunkKey] ?: return SellResult.NotClaimed
+
+        if (claim.tribe != seller) return SellResult.AlreadyClaimed(claim.tribe)
+
+        val chunkValue = calcTotalPrice(seller, chunk)
+        val sellValue = chunkValue / 2
+        claims.remove(chunk.chunkKey)
+        Tribes.receiveKromersFromPool(seller, sellValue)
+
+        Bukkit.broadcast(
+            Component.empty()
+                .append(seller.displayName)
+                .append(Component.text(" sold chunk (${chunk.x}, ${chunk.z}) at "))
+                .append(Component.text("${chunk.x * 16 + 8} ${chunk.z * 16 + 8}", NamedTextColor.AQUA))
+                .append(Component.text(" for "))
+                .append(Component.text("$sellValue kr", NamedTextColor.GREEN))
+        )
+
+        return SellResult.Ok(sellValue)
+    }
+
     sealed interface ClaimInfo {
         data class Ok(val distanceCost: Int, val distance: Double, val totalChunksCost: Int, val totalChunks: Int) : ClaimInfo
         data class Nether(val claimedOverWorldChunks: Int) : ClaimInfo
@@ -257,6 +292,20 @@ object Claims {
         data class Success(val valueChange: Int) : BuyResult
         data class BuyerCantAffordFees(val buyerCarried: Int, val valueChange: Int) : BuyResult
         data object BuyerNotOnlineAndFees : BuyResult
+    }
+
+    sealed interface SellInfo {
+        data class Ok(val sellValue: Int) : SellInfo
+        data object Nether : SellInfo
+        data class AlreadyClaimed(val owner: Tribe?) : SellInfo
+        data object NotClaimed : SellInfo
+    }
+
+    sealed interface SellResult {
+        data class Ok(val sellValue: Int) : SellResult
+        data object Nether : SellResult
+        data class AlreadyClaimed(val owner: Tribe?) : SellResult
+        data object NotClaimed : SellResult
     }
 
     class BuyRequest(val buyer: Tribe, val seller: Tribe, val chunkKey: Long, val currentValue: Int, val newValue: Int) {

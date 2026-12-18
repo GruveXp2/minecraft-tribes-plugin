@@ -6,6 +6,8 @@ import gruvexp.tribes.Claims.ClaimResult
 import gruvexp.tribes.Claims.BuyInfo
 import gruvexp.tribes.Claims.BuyRequestResult
 import gruvexp.tribes.Claims.BuyResult
+import gruvexp.tribes.Claims.SellInfo
+import gruvexp.tribes.Claims.SellResult
 import gruvexp.tribes.Main
 import gruvexp.tribes.Tribe
 import gruvexp.tribes.Tribes
@@ -178,7 +180,7 @@ class TribeCommand : CommandExecutor {
                                     val valueChange = buyInfo.newValue - buyInfo.currentValue
                                     val changeColor = if (valueChange > 0) GREEN else if (valueChange < 0) RED else WHITE
 
-                                    val toPay =
+                                    val toPayComponent =
                                         if (valueChange > 0) Component.text("You will have to pay a fee of ")
                                             .append(Component.text("$valueChange kr", RED))
                                             .append(Component.text(" for the value increase"))
@@ -191,7 +193,7 @@ class TribeCommand : CommandExecutor {
                                         .append(Component.text("${buyInfo.currentValue} kr", GREEN))
                                         .append(Component.text(" -> ", changeColor))
                                         .append(Component.text("${buyInfo.newValue} kr", GREEN)).appendNewline()
-                                        .append(toPay)
+                                        .append(toPayComponent)
                                         .append(Component.text("Click here", AQUA, TextDecoration.UNDERLINED)
                                             .clickEvent(ClickEvent.runCommand("/tribe chunk buy confirm")))
                                         .append(Component.text(" to confirm and send a buy request"))
@@ -229,7 +231,39 @@ class TribeCommand : CommandExecutor {
                                 .append(Component.text(" Must be [confirm] (will prob add more subcommands like claim info, that shows info and history of the claim)", YELLOW))
                         }
                     }
-                    "sell" -> return Component.text("This subcommand hasnt been added yet", YELLOW)
+                    "sell" -> {
+                        tribe ?: return Component.text("You need to create a tribe to be able to sell chunks")
+
+                        val sellInfo = Claims.getSellInfo(tribe, p.chunk)
+                        if (args.size == 2) return when (sellInfo) {
+                            is SellInfo.Ok -> {
+                                Component.text("By selling this chunk to the server, you will get 50% of the value back: ")
+                                    .append(Component.text("${sellInfo.sellValue} kr", GREEN)).appendNewline()
+                                    .append(Component.text("Click here", AQUA, TextDecoration.UNDERLINED)
+                                        .clickEvent(ClickEvent.runCommand("/tribe chunk sell confirm")))
+                                    .append(Component.text(" to confirm and sell the chunk (you must stand in the chunk while confirming)"))
+                            }
+                            SellInfo.Nether -> Component.text("You cant sell chunks in the nether, they are claimed permanently", YELLOW)
+                            is SellInfo.AlreadyClaimed -> Component.text("You cant sell others chunks xd (owned by ${sellInfo.owner?.name ?: "deleted_used"})", YELLOW)
+                            SellInfo.NotClaimed -> Component.text("This chunk isnt claimed and cant be sold", YELLOW)
+                        }
+                        return when (val claimOper = args[2]) {
+                            "confirm" -> { //TODO check that they dont sell a chunk that would split the territory in 2
+                                val result = Claims.sellChunk(tribe, p.chunk)
+                                when (result) {
+                                    is SellResult.Ok -> {
+                                        Component.text("Chunk sold successfully, you received ")
+                                            .append(Component.text("${result.sellValue} kr", GREEN))
+                                    }
+                                    SellResult.Nether -> Component.text("You cant sell chunks in the nether, they are claimed permanently", RED)
+                                    is SellResult.AlreadyClaimed -> Component.text("This chunk is owned by ${result.owner?.name ?: "deleted_user"} and cant be sold", RED)
+                                    SellResult.NotClaimed -> Component.text("This chunk isnt claimed and cant be sold", RED)
+                                }
+                            }
+                            else -> Component.text("invalid command argument '$claimOper'", RED)
+                                .append(Component.text(" Must be [confirm] (will prob add more subcommands like claim info, that shows info and history of the claim)", YELLOW))
+                        }
+                    }
                     "accept_offer" -> {
                         if (args.size < 4) return Component.text("You need to specify player uuid and chunk key of the buy offer " +
                                 "(click 'accept' in the offer)", GOLD)
