@@ -82,8 +82,8 @@ object Claims {
         Bukkit.broadcast(
             Component.empty()
                 .append(tribe.displayName)
-                .append(Component.text(" has claimed chunk at "))
-                .append(Component.text("${chunk.x} ${chunk.z}", NamedTextColor.AQUA))
+                .append(Component.text(" has claimed chunk (${chunk.x}, ${chunk.z}) at "))
+                .append(Component.text("${chunk.x * 16 + 8} ${chunk.z * 16 + 8}", NamedTextColor.AQUA))
                 .append(Component.text(" for "))
                 .append(Component.text("$totalPrice kr", NamedTextColor.GREEN))
         )
