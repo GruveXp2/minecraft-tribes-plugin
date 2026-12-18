@@ -67,7 +67,7 @@ class Main : JavaPlugin() {
                                     if (command == null || command.trim { it <= ' ' }.isEmpty()) return
                                     if (command.startsWith("@")) { // a request to the plugin to perform something
                                         if (command == "@ping") { // the discord bot pinged the plugin
-                                            output.write("Tribes: ${Bukkit.getOnlinePlayers().size} online") // return info about the server (how many players online etc)
+                                            output.write("TribesInfinity: ${Bukkit.getOnlinePlayers().size} online") // return info about the server (how many players online etc)
                                             output.newLine()
                                             output.flush()
                                         }
