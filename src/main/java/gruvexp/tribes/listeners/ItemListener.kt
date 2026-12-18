@@ -5,7 +5,7 @@ import gruvexp.tribes.Main
 import gruvexp.tribes.Tribe
 import gruvexp.tribes.Tribes
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
+import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
@@ -157,18 +157,21 @@ class ItemListener : Listener {
         }
         val meta = itemStack.itemMeta
 
-        if (type == Material.FIREWORK_STAR && Coin.isCoin(itemStack)) {
+        if (type == Material.FIREWORK_STAR && Coin.isCoin(itemStack)) { //TODO: fix up this messy and somewhat outdated code
             val lore = meta.lore()
             if (lore != null) {
                 e.isCancelled = true
-                //String playerName = PlainTextComponentSerializer.plainText().serialize(lore.get(lore.size() - 1)); // andre linje i loren er eieren av coinsene
-                val playerIDStr = meta.persistentDataContainer
-                    .get(NamespacedKey(Main.plugin, "owner"), PersistentDataType.STRING)
-                if (playerIDStr == null) return
-                val playerID: UUID = getUUIDFromCoinItem(playerIDStr, lore)
-                val p = Bukkit.getPlayer(playerID)
+                val playerIdStr = meta.persistentDataContainer.get(NamespacedKey(Main.plugin, "owner"), PersistentDataType.STRING) ?: return
+                if (playerIdStr == Coin.KROMER_POOL_ID) {
+                    val amount = Coin.toKromer(itemStack)
+                    Bukkit.broadcast(Component.text("$amount kr paid out from the server got destroyed before anyone could receive it.", NamedTextColor.YELLOW)
+                        .append(Component.text("Generator speed will increase until the kromers have been regenerated", NamedTextColor.GREEN)))
+                    return
+                }
+                val playerId = UUID.fromString(playerIdStr)
+                val p = Bukkit.getPlayer(playerId) ?: return
 
-                if (p != null && p.isOnline) { // hvis playeren er online så telporteres itemet til playeren, hvis ikke så bare blir itemet liggans
+                if (p.isOnline) { // tp items to owner
                     item.teleport(p)
                     item.pickupDelay = 0
                 }
@@ -201,28 +204,6 @@ class ItemListener : Listener {
                 contentItem.velocity = Vector(0.1 * x, 0.1, 0.1 * z)
                 contentItem.ticksLived = 11800 - i // 12min - 10s
             }
-        }
-    }
-
-    companion object {
-        fun getUUIDFromCoinItem(input: String?, lore: MutableList<Component>): UUID {
-            val prevPlayerID: UUID
-            if (input == null) { // Migrating to new system, from name system to uuid system
-                var prevPlayerName = PlainTextComponentSerializer.plainText()
-                    .serialize(lore[lore.size - 1]) // andre linje i loren er eieren av coinsene
-                if (prevPlayerName == "Syntak") {
-                    prevPlayerName = "_Syntak"
-                } else if (prevPlayerName == "bossfight") {
-                    prevPlayerName = "bossfight3"
-                } else if (prevPlayerName == "yaringd") {
-                    prevPlayerName = "legendaryyyyy"
-                }
-                val prevPlayer = Bukkit.getOfflinePlayer(prevPlayerName)
-                prevPlayerID = prevPlayer.uniqueId
-            } else { // this method will be the standard method
-                prevPlayerID = UUID.fromString(input)
-            }
-            return prevPlayerID
         }
     }
 }
