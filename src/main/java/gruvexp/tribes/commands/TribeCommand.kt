@@ -142,7 +142,7 @@ class TribeCommand : CommandExecutor {
                             }
                         }
                         val chunkKey = args[2].toLongOrNull() ?: return Component.text("Invalid chunk key", RED)
-                        val chunk = Main.WORLD.getChunkAt(chunkKey)
+                        val chunk = p.world.getChunkAt(chunkKey)
                         val result = Claims.claimChunk(tribe, chunk)
                         return when (result) {
                             is ClaimResult.AlreadyClaimed -> Component.text("This chunk is already claimed by ")
@@ -161,7 +161,7 @@ class TribeCommand : CommandExecutor {
                                     .append(Component.text("${result.neighbors}/${result.required}", color))
                             }
 
-                            ClaimResult.WrongDimension -> Component.text("You can only claim chunks in the Overworld", YELLOW)
+                            ClaimResult.WrongDimension -> Component.text("You can only claim chunks in the Overworld", RED)
                         }
                     }
                     "view" -> {
@@ -175,7 +175,9 @@ class TribeCommand : CommandExecutor {
                             val buyInfo = Claims.getBuyInfo(tribe, p.chunk)
                             when (buyInfo) {
                                 BuyInfo.AlreadyOwned -> return Component.text("You already own this chunk", YELLOW)
-                                BuyInfo.Nether -> return Component.text("Nether chunks cant be bought at the moment", YELLOW)
+                                BuyInfo.Nether -> return Component.text("You can only buy chunks in the Overworld.\n" +
+                                        "To take ownership of this chunk, you would need to own atlest 25% of overworld chunks, " +
+                                        "and current owner must sell chunks until they have less than 25% related overworld chunks", YELLOW)
                                 BuyInfo.NotClaimed -> return Component.text("This chunk is not owned by anyone", YELLOW)
                                 is BuyInfo.Ok -> {
                                     val valueChange = buyInfo.newValue - buyInfo.currentValue
@@ -204,14 +206,13 @@ class TribeCommand : CommandExecutor {
                             }
                         }
                         val chunkKey = args[2].toLongOrNull() ?: return Component.text("Invalid chunk key", RED)
-                        val chunk = Main.WORLD.getChunkAt(chunkKey)
+                        val chunk = p.world.getChunkAt(chunkKey)
                         val result = Claims.sendBuyRequest(tribe, chunk)
                         return when (result) {
                             is BuyRequestResult.Success -> Component.text("Successfully sent buy request to ")
                                 .append(result.owner.displayName)
 
-                            BuyRequestResult.Nether -> Component.text("You can only buy chunks in the Overworld at the moment, " +
-                                    "you can contact the server admins to make them prioritize adding it. You still have to own atleast 25% of the corresponding overworld chunks", YELLOW)
+                            BuyRequestResult.Nether -> Component.text("You cant buy chunks in the nether", RED)
 
                             BuyRequestResult.AlreadyOwned -> Component.text("You already own this chunk!", YELLOW)
 
@@ -244,20 +245,20 @@ class TribeCommand : CommandExecutor {
                                         .clickEvent(ClickEvent.runCommand("/tribe chunk sell ${p.chunk.chunkKey}")))
                                     .append(Component.text(" to confirm and sell the chunk"))
 
-                                SellInfo.Nether -> Component.text("You cant sell chunks in the nether, they are claimed permanently", YELLOW)
+                                SellInfo.Nether -> Component.text("You cant sell chunks in the nether, they are claimed aslong as you have atlest 25% correspnding chunks in overworld", YELLOW)
                                 is SellInfo.AlreadyClaimed -> Component.text("You cant sell others chunks xd (owned by ${sellInfo.owner?.name ?: "deleted_used"})", YELLOW)
                                 SellInfo.NotClaimed -> Component.text("This chunk isnt claimed and cant be sold", YELLOW)
                             }
                         }
                         val chunkKey = args[2].toLongOrNull() ?: return Component.text("Invalid chunk key", RED)
-                        val chunk = Main.WORLD.getChunkAt(chunkKey)
+                        val chunk = p.world.getChunkAt(chunkKey)
                         val result = Claims.sellChunk(tribe, chunk)
                         return when (result) {
                             is SellResult.Ok -> {
                                 Component.text("Chunk sold successfully, you received ")
                                     .append(Component.text("${result.sellValue} kr", GREEN))
                             }
-                            SellResult.Nether -> Component.text("You cant sell chunks in the nether, they are claimed permanently", RED)
+                            SellResult.Nether -> Component.text("You cant sell chunks in the nether", RED)
                             is SellResult.AlreadyClaimed -> Component.text("This chunk is owned by ${result.owner?.name ?: "deleted_user"} and cant be sold", RED)
                             SellResult.NotClaimed -> Component.text("This chunk isnt claimed and cant be sold", RED)
                         }
