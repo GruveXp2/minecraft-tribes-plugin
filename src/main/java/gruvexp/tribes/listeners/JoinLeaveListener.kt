@@ -34,6 +34,7 @@ class JoinLeaveListener : Listener {
             return
         }
         tribe.handleJoin(p)
+        Claims.enableChunkVisualization(p)
 
         p.isInvulnerable = true // prevent spawnkilling
         Bukkit.getScheduler().runTaskLater(Main.plugin, Runnable {p.isInvulnerable = false}, 5 * 20)
