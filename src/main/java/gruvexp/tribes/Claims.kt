@@ -76,7 +76,7 @@ object Claims {
         if (carriedKromer < totalPrice) return ClaimResult.CantAfford(totalPrice - carriedKromer)
 
         Tribes.payKromersToPool(tribe, totalPrice)
-        claims[chunkKey] = ChunkClaim(tribe.playerId, Instant.now().epochSecond, chunkEpoch)
+        claims[chunkKey] = ChunkClaim(tribe.id, Instant.now().epochSecond, chunkEpoch)
 
         Bukkit.broadcast(
             Component.empty()
@@ -195,7 +195,7 @@ object Claims {
             if (carriedKromer < valueChange) return BuyRequestResult.CantAfford(valueChange - carriedKromer)
         }
 
-        val ownerPlayer = Bukkit.getPlayer(owner.playerId) ?: return BuyRequestResult.OwnerNotOnline
+        val ownerPlayer = Bukkit.getPlayer(owner.id) ?: return BuyRequestResult.OwnerNotOnline
 
         buyRequests.add(BuyRequest(tribe, owner, chunkKey, currentValue, newValue))
         val retainedValue = min(newValue, currentValue)
@@ -216,10 +216,10 @@ object Claims {
                 .append(Component.text("${newValue / 2} kr", NamedTextColor.GREEN))
                 .append(Component.text(" (you get 100% of the value back)\n", NamedTextColor.GRAY))
                 .append(Component.text("[DECLINE]", NamedTextColor.RED, TextDecoration.BOLD, TextDecoration.UNDERLINED)
-                    .clickEvent(ClickEvent.runCommand("/tribe chunk decline_offer ${tribe.playerId} $chunkKey")))
+                    .clickEvent(ClickEvent.runCommand("/tribe chunk decline_offer ${tribe.id} $chunkKey")))
                 .append(Component.text("                    "))
                 .append(Component.text("[ACCEPT]", NamedTextColor.GREEN, TextDecoration.BOLD, TextDecoration.UNDERLINED)
-                    .clickEvent(ClickEvent.runCommand("/tribe chunk accept_offer ${tribe.playerId} $chunkKey")))
+                    .clickEvent(ClickEvent.runCommand("/tribe chunk accept_offer ${tribe.id} $chunkKey")))
         )
 
         return BuyRequestResult.Success(owner)
@@ -333,13 +333,13 @@ object Claims {
 
         fun decline() {
             cancel()
-            val buyerPlayer = Bukkit.getPlayer(buyer.playerId) ?: return
+            val buyerPlayer = Bukkit.getPlayer(buyer.id) ?: return
 
             buyerPlayer.sendMessage(Component.text("Your buy request was declined ", NamedTextColor.RED))
         }
 
         fun accept(): BuyResult {
-            val buyerPlayer = Bukkit.getPlayer(buyer.playerId)
+            val buyerPlayer = Bukkit.getPlayer(buyer.id)
 
             val valueChange = newValue - currentValue
             val buyerCarried = buyer.carriedKromer
@@ -357,13 +357,13 @@ object Claims {
             if (valueChange > 0) Tribes.payKromersToPool(buyer, valueChange)
             if (valueChange < 0) Tribes.receiveKromersFromPool(seller, - valueChange / 2)
 
-            claims[chunkKey] = ChunkClaim(buyer.playerId, Instant.now().epochSecond, claim.chunkEpoch)
+            claims[chunkKey] = ChunkClaim(buyer.id, Instant.now().epochSecond, claim.chunkEpoch)
 
             timeoutTask.cancel()
             buyRequests.remove(this)
             buyRequests.filter { it.chunkKey == chunkKey }.forEach {
                 it.cancel()
-                Bukkit.getPlayer(it.buyer.playerId)?.sendMessage(Component.text("One of your buy offers got sold to another player", NamedTextColor.YELLOW))
+                Bukkit.getPlayer(it.buyer.id)?.sendMessage(Component.text("One of your buy offers got sold to another player", NamedTextColor.YELLOW))
             }
             val chunkX = chunkKey.toInt()
             val chunkZ = chunkKey shr 32

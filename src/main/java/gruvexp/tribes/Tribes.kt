@@ -32,10 +32,6 @@ object Tribes {
         )
     }
 
-    fun getTribe(tribeId: String): Tribe? {
-        return tribeIds[tribeId]
-    }
-
     fun getTribe(p: Player): Tribe? {
         return tribes[p.uniqueId]
     }
@@ -68,7 +64,7 @@ object Tribes {
 
     fun receiveKromersFromPool(receiver: Tribe, amount: Int) {
         val coinItems = ItemManager.toItems(amount, null)
-        val receiverPlayer = Bukkit.getPlayer(receiver.playerId) ?: error("trying to give coins to player not online")
+        val receiverPlayer = Bukkit.getPlayer(receiver.id) ?: error("trying to give coins to player not online")
         coinItems.forEach { receiverPlayer.inventory.addItem(it) }
         addKromersToPool(-amount)
     }

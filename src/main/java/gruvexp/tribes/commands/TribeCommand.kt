@@ -1,11 +1,11 @@
 package gruvexp.tribes.commands
 
 import gruvexp.tribes.Claims
-import gruvexp.tribes.Claims.ClaimInfo
-import gruvexp.tribes.Claims.ClaimResult
 import gruvexp.tribes.Claims.BuyInfo
 import gruvexp.tribes.Claims.BuyRequestResult
 import gruvexp.tribes.Claims.BuyResult
+import gruvexp.tribes.Claims.ClaimInfo
+import gruvexp.tribes.Claims.ClaimResult
 import gruvexp.tribes.Claims.SellInfo
 import gruvexp.tribes.Claims.SellResult
 import gruvexp.tribes.Main
@@ -28,6 +28,8 @@ import org.bukkit.command.Command
 import org.bukkit.command.CommandExecutor
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
+import kotlin.uuid.Uuid
+import kotlin.uuid.toJavaUuid
 
 class TribeCommand : CommandExecutor {
     override fun onCommand(sender: CommandSender, command: Command, label: String, args: Array<String>): Boolean {
@@ -269,8 +271,8 @@ class TribeCommand : CommandExecutor {
                         if (args.size < 4) return Component.text("You need to specify player uuid and chunk key of the buy offer\n" +
                                 "(click 'accept' in the offer)", GOLD)
 
-                        val playerId = args[2]
-                        val buyer = Tribes.getTribe(playerId) ?: return Component.text("Invalid player uuid", RED)
+                        val playerId = Uuid.parseOrNull(args[2])?.toJavaUuid() ?: return Component.text("Invalid player uuid", RED)
+                        val buyer = Tribes.getTribe(playerId) ?: return Component.text("That player doesnt have a tribe on this server", RED)
 
                         val chunkKey = args[3].toLongOrNull() ?: return Component.text("Invalid chunk key, must be a number", RED)
                         val buyRequest =  Claims.getBuyRequest(buyer, chunkKey) ?: return Component.text("No buy request exist with that buyer and chunk (maybe it was canceled)", YELLOW)
@@ -291,8 +293,8 @@ class TribeCommand : CommandExecutor {
                         if (args.size < 4) return Component.text("You need to specify player uuid and chunk key of the buy offer\n" +
                                 "(click 'decline' in the offer)", GOLD)
 
-                        val playerId = args[2]
-                        val buyer = Tribes.getTribe(playerId) ?: return Component.text("Invalid player uuid", RED)
+                        val playerId = Uuid.parseOrNull(args[2])?.toJavaUuid() ?: return Component.text("Invalid player uuid", RED)
+                        val buyer = Tribes.getTribe(playerId) ?: return Component.text("That player doesnt have a tribe on this server", RED)
 
                         val chunkKey = args[3].toLongOrNull() ?: return Component.text("Invalid chunk key, must be a number", RED)
                         val buyRequest =  Claims.getBuyRequest(buyer, chunkKey) ?: return Component.text("No buy request exist with that buyer and chunk (maybe it was canceled)", YELLOW)

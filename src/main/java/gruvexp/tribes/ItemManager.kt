@@ -64,35 +64,35 @@ object ItemManager { // items and recipes
         val coins = playerCoins.getValue(tribe)
         listOf(
             ShapelessRecipe(
-                NamespacedKey(Main.plugin, "${tribe.playerId}_CopperIronRecipe"),
+                NamespacedKey(Main.plugin, "${tribe.id}_CopperIronRecipe"),
                 coins.getValue(Coin.IRON)
             ).apply { addIngredient(8, coins.getValue(Coin.COPPER)) },
             ShapelessRecipe(
-                NamespacedKey(Main.plugin, "${tribe.playerId}_IronGoldRecipe"),
+                NamespacedKey(Main.plugin, "${tribe.id}_IronGoldRecipe"),
                 coins.getValue(Coin.GOLD)
             ).apply { addIngredient(8, coins.getValue(Coin.IRON)) },
             ShapelessRecipe(
-                NamespacedKey(Main.plugin, "${tribe.playerId}_GoldDiamondRecipe"),
+                NamespacedKey(Main.plugin, "${tribe.id}_GoldDiamondRecipe"),
                 coins.getValue(Coin.DIAMOND)
             ).apply { addIngredient(8, coins.getValue(Coin.GOLD)) },
             ShapelessRecipe(
-                NamespacedKey(Main.plugin, "${tribe.playerId}_DiamondNetheriteRecipe"),
+                NamespacedKey(Main.plugin, "${tribe.id}_DiamondNetheriteRecipe"),
                 coins.getValue(Coin.NETHERITE)
             ).apply { addIngredient(8, coins.getValue(Coin.DIAMOND)) },
             ShapelessRecipe(
-                NamespacedKey(Main.plugin, "${tribe.playerId}_IronCopperRecipe"),
+                NamespacedKey(Main.plugin, "${tribe.id}_IronCopperRecipe"),
                 coins.getValue(Coin.COPPER).apply { amount = 8 }
             ).apply { addIngredient(1, coins.getValue(Coin.IRON)) },
             ShapelessRecipe(
-                NamespacedKey(Main.plugin, "${tribe.playerId}_GoldIronRecipe"),
+                NamespacedKey(Main.plugin, "${tribe.id}_GoldIronRecipe"),
                 coins.getValue(Coin.IRON).apply { amount = 8 }
             ).apply { addIngredient(1, coins.getValue(Coin.GOLD)) },
             ShapelessRecipe(
-                NamespacedKey(Main.plugin, "${tribe.playerId}_DiamondGoldRecipe"),
+                NamespacedKey(Main.plugin, "${tribe.id}_DiamondGoldRecipe"),
                 coins.getValue(Coin.GOLD).apply { amount = 8 }
             ).apply { addIngredient(1, coins.getValue(Coin.DIAMOND)) },
             ShapelessRecipe(
-                NamespacedKey(Main.plugin, "${tribe.playerId}_NetheriteGoldRecipe"),
+                NamespacedKey(Main.plugin, "${tribe.id}_NetheriteGoldRecipe"),
                 coins.getValue(Coin.DIAMOND).apply { amount = 8 }
             ).apply { addIngredient(1, coins.getValue(Coin.NETHERITE)) }
         ).forEach { Bukkit.addRecipe(it) }

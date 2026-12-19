@@ -31,7 +31,7 @@ enum class Coin(val itemModel: String, val value: Int, val textColor: TextColor)
                 it.persistentDataContainer.set(
                     NamespacedKey(Main.plugin, "owner"),
                     PersistentDataType.STRING,
-                    tribe?.playerId?.toString() ?: KROMER_POOL_ID
+                    tribe?.id?.toString() ?: KROMER_POOL_ID
                 )
             }
         }

@@ -133,7 +133,7 @@ class ItemListener : Listener {
                 meta.persistentDataContainer.set(
                     NamespacedKey(Main.plugin, "owner"),
                     PersistentDataType.STRING,
-                    pickupingTribe.playerId.toString()
+                    pickupingTribe.id.toString()
                 )
                 meta.lore(lore)
                 pickupingTribe.addKromers(kromers) // adder kromers til playeren som plukka de opp //TODO: gjør at dette er 1 transaksjon!! ikke trekk fra og legg til på forskjellige steder
@@ -142,7 +142,7 @@ class ItemListener : Listener {
             meta.persistentDataContainer.set(
                 NamespacedKey(Main.plugin, "owner"),
                 PersistentDataType.STRING,
-                pickupingTribe.playerId.toString()
+                pickupingTribe.id.toString()
             )
         }
         itemStack.itemMeta = meta

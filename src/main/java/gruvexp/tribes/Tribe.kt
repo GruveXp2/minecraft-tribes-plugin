@@ -11,13 +11,13 @@ import java.util.UUID
 import kotlin.math.min
 
 class Tribe(
-    @JsonProperty("playerId") playerId: String,
+    @JsonProperty("id") id: String,
     @JsonProperty("color") colorHex: String,
     @JsonProperty("name") var name: String,
     @JsonProperty("playerName") var playerName: String
 ) {
-    @JsonProperty("playerId")
-    val playerId: UUID = UUID.fromString(playerId)
+    @JsonProperty("id")
+    val id: UUID = UUID.fromString(id)
 
     @JsonIgnore
     var color: TextColor = requireNotNull(TextColor.fromHexString(colorHex)) { "Invalid tribe color: $colorHex" }
@@ -30,10 +30,6 @@ class Tribe(
     val displayName: Component
         get() = Component.text(name, color)
 
-    @get:JsonIgnore
-    val commandName: String
-        get() = name.lowercase().replace(" ", "_")
-
     var kromerBalance: Int = 0
         private set
 
@@ -44,7 +40,7 @@ class Tribe(
     @get:JsonIgnore
     val carriedKromer: Int
         get() {
-            val p = Bukkit.getPlayer(playerId) ?: return -1
+            val p = Bukkit.getPlayer(id) ?: return -1
             return p.inventory.contents.filterNotNull().sumOf { item -> Coin.toKromer(item) }
         }
 
@@ -58,7 +54,7 @@ class Tribe(
         var krToRemove = amount
 
         val coins = Coin.entries
-        val p = Bukkit.getPlayer(playerId) ?: error("Failed to remove kromers from players inventory, that player isnt online")
+        val p = Bukkit.getPlayer(id) ?: error("Failed to remove kromers from players inventory, that player isnt online")
 
         val preCoins = coins.associateWith { getCoins(it, p) }
         val postCoins = preCoins.toMutableMap()
