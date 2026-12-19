@@ -1,6 +1,7 @@
 package gruvexp.tribes.commands
 
 import gruvexp.tribes.Coin
+import gruvexp.tribes.Generator
 import gruvexp.tribes.ItemManager
 import gruvexp.tribes.Main
 import gruvexp.tribes.Tribes
@@ -37,6 +38,8 @@ class JavaCommand : CommandExecutor {
                             targetPlayer.world.spawn(targetPlayer.location, Item::class.java)
                                 .apply { itemStack = ItemManager.getPoolCoins(Coin.GOLD, 4) }
                         }
+
+                        "generators" -> Generator.entries.map { it.item }.forEach { p?.inventory?.addItem(it) }
 
                         "change_registered_balance" -> {
                             require(args.size >= 4) { "Error: not enough args! /java hack change_registered_balance <player> <amount>" }
