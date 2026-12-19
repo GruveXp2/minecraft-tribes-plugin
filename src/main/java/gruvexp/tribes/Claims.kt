@@ -16,6 +16,7 @@ import kotlin.math.hypot
 import kotlin.math.pow
 
 object Claims {
+    const val CHUNK_MIN_PRICE = 10
     var chunkEpoch = 0
         private set
     val claims: Map<Long, ChunkClaim>
@@ -70,9 +71,7 @@ object Claims {
             else -> if (neighbors < 3) return ClaimResult.NotEnoughNeighbors(neighbors, 3)
         }
 
-        val distancePrice = calcDistancePrice(tribe, chunk)
-        val totalChunksPrice = calcTotalChunksPrice(tribe)
-        val totalPrice = distancePrice + totalChunksPrice
+        val totalPrice = calcTotalPrice(tribe, chunk)
 
         val carriedKromer = tribe.carriedKromer
         if (carriedKromer < totalPrice) return ClaimResult.CantAfford(totalPrice - carriedKromer)
@@ -110,7 +109,8 @@ object Claims {
         val distance = calcDistance(tribe, chunk)
         val totalChunksPrice = calcTotalChunksPrice(tribe)
         val totalChunks = getTotalChunks(tribe)
-        return ClaimInfo.Ok(distancePrice, distance, totalChunksPrice, totalChunks)
+        val totalPrice = calcTotalPrice(tribe, chunk)
+        return ClaimInfo.Ok(distancePrice, distance, totalChunksPrice, totalChunks, totalPrice)
     }
 
     fun calcDistance(tribe: Tribe, chunk: Chunk): Double {
@@ -137,7 +137,7 @@ object Claims {
     }
 
     fun calcTotalPrice(tribe: Tribe, chunk: Chunk): Int {
-        return calcDistancePrice(tribe, chunk) + calcTotalChunksPrice(tribe)
+        return calcDistancePrice(tribe, chunk) + calcTotalChunksPrice(tribe) + CHUNK_MIN_PRICE
     }
 
     fun getAdjacentClaims(tribe: Tribe, chunk: Chunk): Int {
@@ -258,7 +258,7 @@ object Claims {
     }
 
     sealed interface ClaimInfo {
-        data class Ok(val distanceCost: Int, val distance: Double, val totalChunksCost: Int, val totalChunks: Int) : ClaimInfo
+        data class Ok(val distanceCost: Int, val distance: Double, val totalChunksCost: Int, val totalChunks: Int, val totalCost: Int) : ClaimInfo
         data class Nether(val claimedOverWorldChunks: Int) : ClaimInfo
         data class AlreadyClaimed(val owner: Tribe?) : ClaimInfo
         data object AlreadyOwned : ClaimInfo

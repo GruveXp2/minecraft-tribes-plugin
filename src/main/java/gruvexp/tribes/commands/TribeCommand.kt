@@ -116,15 +116,16 @@ class TribeCommand : CommandExecutor {
 
                             is ClaimInfo.Ok -> if (args.size == 2) {
                                 val distanceStr = "%.1f".format(claimInfo.distance)
-                                val totalCost = claimInfo.distanceCost + claimInfo.totalChunksCost
                                 return Component.empty()
                                     .append(Component.text("=====Claiming chunk=====\n", AQUA, TextDecoration.BOLD))
                                     .append(Component.text("This chunk will cost a total of "))
-                                    .append(Component.text("$totalCost kr\n", GREEN))
+                                    .append(Component.text("${claimInfo.totalCost} kr\n", GREEN))
                                     .append(Component.text(" = ${claimInfo.distanceCost}", GREEN))
                                     .append(Component.text(" (${distanceStr}m radius)", GRAY))
                                     .append(Component.text(" + ${claimInfo.totalChunksCost}", GREEN))
                                     .append(Component.text(" (${claimInfo.totalChunks} total chunks)\n", GRAY))
+                                    .append(Component.text(" + ${Claims.CHUNK_MIN_PRICE} kr", GREEN))
+                                    .append(Component.text(" (min price)\n", GRAY))
                                     .append(Component.text("Click here", AQUA, TextDecoration.UNDERLINED)
                                             .clickEvent(ClickEvent.runCommand("/tribe chunk claim ${p.chunk.chunkKey}")))
                                     .append(Component.text(" to confirm the buy"))
