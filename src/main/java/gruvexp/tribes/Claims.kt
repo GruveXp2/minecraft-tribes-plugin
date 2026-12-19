@@ -64,6 +64,7 @@ object Claims {
 
         val neighbors = getAdjacentClaims(tribe, chunk)
         when (getTotalChunks(tribe)) {
+            0 -> {}
             1 -> if (neighbors == 0) return ClaimResult.NotEnoughNeighbors(neighbors, 1)
             2,3,4 -> if (neighbors < 2) return ClaimResult.NotEnoughNeighbors(neighbors, 2)
             else -> if (neighbors < 3) return ClaimResult.NotEnoughNeighbors(neighbors, 3)
