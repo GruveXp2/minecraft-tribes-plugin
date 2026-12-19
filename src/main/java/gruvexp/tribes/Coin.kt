@@ -19,7 +19,7 @@ enum class Coin(val itemModel: String, val value: Int, val textColor: TextColor)
         val modelComponent = meta.customModelDataComponent
         modelComponent.strings = listOf(itemModel)
         meta.setCustomModelDataComponent(modelComponent)
-        meta.displayName(Component.text("${name.let { it.replaceFirstChar{ c -> c.uppercase() } }} Coin", textColor))
+        meta.displayName(Component.text("${name.lowercase().let { it.replaceFirstChar{ c -> c.uppercase() } }} Coin", textColor))
     } }
 
     fun getItem(tribe: Tribe?): ItemStack {
