@@ -77,7 +77,7 @@ object Tribes {
         val data = HashMap<String, Any>(2)
         data["kromerPool"] = kromerPool
         data["friendlyFire"] = friendlyFire
-        data["tribes"] = tribes
+        data["tribes"] = tribes.values
         data["chunkEpoch"] = Claims.chunkEpoch
         data["claims"] = Claims.claims
 
@@ -109,7 +109,7 @@ object Tribes {
             })
             kromerPool = jsonData.kromerPool
             friendlyFire = jsonData.friendlyFire()
-            tribes = jsonData.tribes.toMutableMap()
+            tribes = jsonData.tribes.associateBy { it.id }.toMutableMap()
 
             Claims.init(jsonData.chunkEpoch, jsonData.claims)
             Main.plugin.logger.info("Successfully loaded ${tribes.size} tribes")
