@@ -164,7 +164,7 @@ class ItemListener : Listener {
                 val playerIdStr = meta.persistentDataContainer.get(NamespacedKey(Main.plugin, "owner"), PersistentDataType.STRING) ?: return
                 if (playerIdStr == Coin.KROMER_POOL_ID) {
                     val amount = Coin.toKromer(itemStack)
-                    Bukkit.broadcast(Component.text("$amount kr paid out from the server got destroyed before anyone could receive it.", NamedTextColor.YELLOW)
+                    Bukkit.broadcast(Component.text("$amount kr paid out from the server got destroyed before anyone could receive it.\n", NamedTextColor.YELLOW)
                         .append(Component.text("Generator speed will increase until the kromers have been regenerated", NamedTextColor.GREEN)))
                     return
                 }

@@ -64,8 +64,7 @@ class TribeCommand : CommandExecutor {
                 val lines = 100 // # of '|' symbols
                 return Component.text().apply {
                     it.append(Component.text("Kromer pool: "))
-                    it.append(Component.text("${Tribes.kromerPool} kr", GREEN))
-                    it.appendNewline()
+                    it.append(Component.text("${Tribes.kromerPool} kr\n", GREEN))
                     it.append(Component.text("Kromer distribution: "))
                     if (totalCoins > 0) tribes.forEach { tribe ->
                         it.append(Component.text("|".repeat(tribe.kromerBalance * lines / totalCoins), tribe.color))
@@ -77,8 +76,7 @@ class TribeCommand : CommandExecutor {
                         it.append(Component.text(" (${tribe.playerName}): "))
                         it.append(Component.text("${tribe.kromerBalance} kr", GREEN))
                         it.append(Component.text(", territory: "))
-                        it.append(Component.text("${tribe.totalChunks} chunks", AQUA))
-                        it.appendNewline()
+                        it.append(Component.text("${tribe.totalChunks} chunks\n", AQUA))
                     }
                 }.build()
             }
@@ -91,19 +89,19 @@ class TribeCommand : CommandExecutor {
                         .append(Component.text("/tribe create", AQUA))
                         .append(Component.text(" to create a tribe and start claiming chunks"))
 
-                    return Component.text("Your tribe has a size of ${tribe.totalChunks} chunks.").appendNewline()
+                    return Component.text("Your tribe has a size of ${tribe.totalChunks} chunks.\n")
                         .append(Component.text("/tribe chunk claim", AQUA, TextDecoration.UNDERLINED)
-                            .clickEvent(ClickEvent.runCommand("/tribe chunk claim"))
-                        ).append(Component.text(" to claim the chunk youre standing in")).appendNewline()
+                            .clickEvent(ClickEvent.runCommand("/tribe chunk claim")))
+                        .append(Component.text(" to claim the chunk youre standing in\n"))
                         .append(Component.text("/tribe chunk view", AQUA, TextDecoration.UNDERLINED)
-                            .clickEvent(ClickEvent.runCommand("/tribe chunk view"))
-                        ).append(Component.text(" to visually see the borders of your tribe")).appendNewline()
+                            .clickEvent(ClickEvent.runCommand("/tribe chunk view")))
+                        .append(Component.text(" to visually see the borders of your tribe\n"))
                         .append(Component.text("/tribe chunk buy", AQUA, TextDecoration.UNDERLINED)
-                            .clickEvent(ClickEvent.runCommand("/tribe chunk buy"))
-                        ).append(Component.text(" to buy the chunk youre standing in from another player")).appendNewline()
+                            .clickEvent(ClickEvent.runCommand("/tribe chunk buy")))
+                        .append(Component.text(" to buy the chunk youre standing in from another player\n"))
                         .append(Component.text("/tribe chunk sell", AQUA, TextDecoration.UNDERLINED)
-                            .clickEvent(ClickEvent.runCommand("/tribe chunk sell"))
-                        ).append(Component.text(" to sell the chunk youre standing in to the server")).appendNewline()
+                            .clickEvent(ClickEvent.runCommand("/tribe chunk sell")))
+                        .append(Component.text(" to sell the chunk youre standing in to the server"))
                 }
                 when (val oper = args[1]) {
                     "claim" -> {
@@ -111,7 +109,8 @@ class TribeCommand : CommandExecutor {
 
                         val claimInfo = Claims.getInfo(tribe, p.chunk)
                         when (claimInfo) {
-                            is ClaimInfo.AlreadyClaimed -> return Component.text("This chunk is already claimed by ").append(claimInfo.owner?.displayName ?: Component.text("nobody"))
+                            is ClaimInfo.AlreadyClaimed -> return Component.text("This chunk is already claimed by ")
+                                .append(claimInfo.owner?.displayName ?: Component.text("nobody"))
 
                             ClaimInfo.AlreadyOwned -> return Component.text("You already own this chunk!", YELLOW)
 
@@ -119,13 +118,13 @@ class TribeCommand : CommandExecutor {
                                 val distanceStr = "%.1f".format(claimInfo.distance)
                                 val totalCost = claimInfo.distanceCost + claimInfo.totalChunksCost
                                 return Component.empty()
-                                    .append(Component.text("=====Claiming chunk=====", AQUA, TextDecoration.BOLD))
+                                    .append(Component.text("=====Claiming chunk=====\n", AQUA, TextDecoration.BOLD))
                                     .append(Component.text("This chunk will cost a total of "))
-                                    .append(Component.text("$totalCost kr", GREEN)).appendNewline()
+                                    .append(Component.text("$totalCost kr\n", GREEN))
                                     .append(Component.text(" = ${claimInfo.distanceCost}", GREEN))
                                     .append(Component.text(" (${distanceStr}m radius)", GRAY))
                                     .append(Component.text(" + ${claimInfo.totalChunksCost}", GREEN))
-                                    .append(Component.text(" (${claimInfo.totalChunks} total chunks)", GRAY)).appendNewline()
+                                    .append(Component.text(" (${claimInfo.totalChunks} total chunks)\n", GRAY))
                                     .append(Component.text("Click here", AQUA, TextDecoration.UNDERLINED)
                                             .clickEvent(ClickEvent.runCommand("/tribe chunk claim ${p.chunk.chunkKey}")))
                                     .append(Component.text(" to confirm the buy"))
@@ -157,7 +156,7 @@ class TribeCommand : CommandExecutor {
 
                             is ClaimResult.NotEnoughNeighbors -> {
                                 val color = if (result.neighbors == 0) RED else YELLOW
-                                Component.text("Cant claim chunk, it isnt close enough to your other claims!", YELLOW)
+                                Component.text("Cant claim chunk, it isnt close enough to your other claims!\n", YELLOW)
                                     .append(Component.text("total chunks: ${tribe.totalChunks}, neighboring claims: ", WHITE))
                                     .append(Component.text("${result.neighbors}/${result.required}", color))
                             }
@@ -192,11 +191,11 @@ class TribeCommand : CommandExecutor {
                                         else Component.text("No change of value")
 
                                     return Component.empty()
-                                        .append(Component.text("=====Requesting to buy chunk=====", GREEN, TextDecoration.BOLD))
+                                        .append(Component.text("=====Requesting to buy chunk=====\n", GREEN, TextDecoration.BOLD))
                                         .append(Component.text("When buying, the chunk will change value: "))
                                         .append(Component.text("${buyInfo.currentValue} kr", GREEN))
                                         .append(Component.text(" -> ", changeColor))
-                                        .append(Component.text("${buyInfo.newValue} kr", GREEN)).appendNewline()
+                                        .append(Component.text("${buyInfo.newValue} kr\n", GREEN))
                                         .append(toPayComponent).appendNewline()
                                         .append(Component.text("Click here", AQUA, TextDecoration.UNDERLINED)
                                             .clickEvent(ClickEvent.runCommand("/tribe chunk buy ${p.chunk.chunkKey}")))
@@ -216,14 +215,14 @@ class TribeCommand : CommandExecutor {
 
                             BuyRequestResult.AlreadyOwned -> Component.text("You already own this chunk!", YELLOW)
 
-                            BuyRequestResult.NotClaimed -> Component.text("This chunk isnt owned by anyone! " +
+                            BuyRequestResult.NotClaimed -> Component.text("This chunk isnt owned by anyone!\n" +
                                     "Run /tribe chunk claim to claim it from the server", YELLOW)
-                            is BuyRequestResult.CantAfford -> Component.text("Claiming this chunk requires a fee as the chunkvalue increases, you are missing ", YELLOW)
+                            is BuyRequestResult.CantAfford -> Component.text("Claiming this chunk requires a fee as the chunkvalue increases, youre missing ", YELLOW)
                                 .append(Component.text("${result.missing} kr", GREEN))
 
                             is BuyRequestResult.NotEnoughNeighbors -> {
                                 val color = if (result.neighbors == 0) RED else YELLOW
-                                Component.text("Cant buy chunk, it isnt close enough to your other claims!", YELLOW)
+                                Component.text("Cant buy chunk, it isnt close enough to your other claims\n", YELLOW)
                                     .append(Component.text("total chunks: ${tribe.totalChunks}, neighboring claims: ", WHITE))
                                     .append(Component.text("${result.neighbors}/${result.required}", color))
                             }
@@ -238,12 +237,12 @@ class TribeCommand : CommandExecutor {
                             val sellInfo = Claims.getSellInfo(tribe, p.chunk)
                             return when (sellInfo) {
                                 is SellInfo.Ok -> Component.empty()
-                                    .append(Component.text("=====Selling chunk to server=====", RED, TextDecoration.BOLD))
+                                    .append(Component.text("=====Selling chunk to server=====\n", RED, TextDecoration.BOLD))
                                     .append(Component.text("Selling this chunk will return 50% of the value: "))
-                                    .append(Component.text("${sellInfo.sellValue} kr", GREEN)).appendNewline()
+                                    .append(Component.text("${sellInfo.sellValue} kr\n", GREEN))
                                     .append(Component.text("Click here", AQUA, TextDecoration.UNDERLINED)
                                         .clickEvent(ClickEvent.runCommand("/tribe chunk sell ${p.chunk.chunkKey}")))
-                                    .append(Component.text(" to confirm and sell the chunk (you must stand in the chunk while confirming)"))
+                                    .append(Component.text(" to confirm and sell the chunk"))
 
                                 SellInfo.Nether -> Component.text("You cant sell chunks in the nether, they are claimed permanently", YELLOW)
                                 is SellInfo.AlreadyClaimed -> Component.text("You cant sell others chunks xd (owned by ${sellInfo.owner?.name ?: "deleted_used"})", YELLOW)
@@ -264,7 +263,7 @@ class TribeCommand : CommandExecutor {
                         }
                     }
                     "accept_offer" -> {
-                        if (args.size < 4) return Component.text("You need to specify player uuid and chunk key of the buy offer " +
+                        if (args.size < 4) return Component.text("You need to specify player uuid and chunk key of the buy offer\n" +
                                 "(click 'accept' in the offer)", GOLD)
 
                         val playerId = args[2]
@@ -275,7 +274,7 @@ class TribeCommand : CommandExecutor {
                         val result = buyRequest.accept()
                         return when (result) {
                             is BuyResult.Success -> Component.text("Success! Remember that the chosen price still have to be paid manually", GREEN).let {
-                                if (result.valueChange < 0) it.append(Component.text("You also got extra compensation for the value loss: ")
+                                if (result.valueChange < 0) it.append(Component.text("\nYou also got extra compensation for the value loss: ")
                                     .append(Component.text("+${-result.valueChange / 2} kr", GREEN))) else it
                             }
 
@@ -286,7 +285,7 @@ class TribeCommand : CommandExecutor {
                         }
                     }
                     "decline_offer" -> {
-                        if (args.size < 4) return Component.text("You need to specify player uuid and chunk key of the buy offer " +
+                        if (args.size < 4) return Component.text("You need to specify player uuid and chunk key of the buy offer\n" +
                                 "(click 'decline' in the offer)", GOLD)
 
                         val playerId = args[2]

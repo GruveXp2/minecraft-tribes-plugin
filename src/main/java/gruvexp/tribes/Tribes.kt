@@ -25,15 +25,11 @@ object Tribes {
         tribes[p.uniqueId] = tribe
         receiveKromersFromPool(tribe, 8)
         p.sendMessage(
-            Component.text("Here are 8 starter coins! You can use them to claim your first chunk").appendNewline()
+            Component.text("Here are 8 starter coins! You can use them to claim your first chunk\n")
                 .append(Component.text("To claim a chunk, run "))
                 .append(Component.text("/tribe chunk claim", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
                     .clickEvent(ClickEvent.runCommand("/tribe chunk claim")))
         )
-    }
-
-    fun tribeExists(tribeID: String): Boolean {
-        return tribeIds.containsKey(tribeID)
     }
 
     fun getTribe(tribeId: String): Tribe? {
