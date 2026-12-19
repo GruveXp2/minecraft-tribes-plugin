@@ -11,12 +11,11 @@ import org.bukkit.entity.Player
 import java.lang.Integer.min
 import java.time.Instant
 import kotlin.math.abs
-import kotlin.math.ceil
 import kotlin.math.hypot
-import kotlin.math.pow
+import kotlin.math.max
 
 object Claims {
-    const val CHUNK_MIN_PRICE = 10
+    const val CHUNK_MIN_PRICE = 0
     var chunkEpoch = 0
         private set
     val claims: Map<Long, ChunkClaim>
@@ -124,8 +123,8 @@ object Claims {
     }
 
     fun calcDistancePrice(tribe: Tribe, chunk: Chunk): Int {
-        val distanceToCenter = calcDistance(tribe, chunk)
-        return ceil(distanceToCenter.pow(1.5) / 25).toInt()
+        val distanceToCenter = calcDistance(tribe, chunk).toInt() // meter
+        return max(distanceToCenter / 16 - 3, 0)
     }
 
     fun getTotalChunks(tribe: Tribe): Int {
@@ -133,7 +132,15 @@ object Claims {
     }
 
     fun calcTotalChunksPrice(tribe: Tribe): Int {
-        return getTotalChunks(tribe) / 5 // placeholder
+        return when (getTotalChunks(tribe)) {
+            in 1..4 -> 0
+            in 5..9 -> 10
+            in 10..14 -> 12
+            in 15..24 -> 15
+            in 25..39 -> 20
+            in 40..49 -> 25
+            else -> 30
+        }
     }
 
     fun calcTotalPrice(tribe: Tribe, chunk: Chunk): Int {

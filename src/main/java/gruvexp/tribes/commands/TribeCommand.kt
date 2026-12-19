@@ -124,8 +124,6 @@ class TribeCommand : CommandExecutor {
                                     .append(Component.text(" (${distanceStr}m radius)", GRAY))
                                     .append(Component.text(" + ${claimInfo.totalChunksCost}", GREEN))
                                     .append(Component.text(" (${claimInfo.totalChunks} total chunks)\n", GRAY))
-                                    .append(Component.text(" + ${Claims.CHUNK_MIN_PRICE} kr", GREEN))
-                                    .append(Component.text(" (min price)\n", GRAY))
                                     .append(Component.text("Click here", AQUA, TextDecoration.UNDERLINED)
                                             .clickEvent(ClickEvent.runCommand("/tribe chunk claim ${p.chunk.chunkKey}")))
                                     .append(Component.text(" to confirm the buy"))
