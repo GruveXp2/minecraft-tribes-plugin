@@ -229,8 +229,9 @@ object Claims {
 
         if (claim.tribe != seller) return SellInfo.AlreadyClaimed(claim.tribe)
 
-        val chunkValue = calcTotalPrice(seller, chunk)
-        return SellInfo.Ok(chunkValue / 2)
+        val sellValue = calcSellPrice(seller, chunk)
+        val isLastChunk = getTotalChunks(seller) == 1
+        return SellInfo.Ok(sellValue, isLastChunk)
     }
 
     fun sellChunk(seller: Tribe, chunk: Chunk): SellResult {
@@ -240,8 +241,7 @@ object Claims {
 
         if (claim.tribe != seller) return SellResult.AlreadyClaimed(claim.tribe)
 
-        val chunkValue = calcTotalPrice(seller, chunk)
-        val sellValue = chunkValue / 2
+        val sellValue = calcSellPrice(seller, chunk)
         claims.remove(chunk.chunkKey)
         Tribes.receiveKromersFromPool(seller, sellValue)
 
@@ -254,7 +254,13 @@ object Claims {
                 .append(Component.text("$sellValue kr", NamedTextColor.GREEN))
         )
 
-        return SellResult.Ok(sellValue)
+        return SellResult.Success(sellValue)
+    }
+
+    fun calcSellPrice(seller: Tribe, chunk: Chunk): Int {
+        val chunkValue = calcTotalPrice(seller, chunk)
+        val isLastChunk = getTotalChunks(seller) == 1
+        return  if (isLastChunk) chunkValue else chunkValue / 2
     }
 
     sealed interface ClaimInfo {
@@ -296,14 +302,14 @@ object Claims {
     }
 
     sealed interface SellInfo {
-        data class Ok(val sellValue: Int) : SellInfo
+        data class Ok(val sellValue: Int, val isLastChunk: Boolean) : SellInfo
         data object Nether : SellInfo
         data class AlreadyClaimed(val owner: Tribe?) : SellInfo
         data object NotClaimed : SellInfo
     }
 
     sealed interface SellResult {
-        data class Ok(val sellValue: Int) : SellResult
+        data class Success(val sellValue: Int) : SellResult
         data object Nether : SellResult
         data class AlreadyClaimed(val owner: Tribe?) : SellResult
         data object NotClaimed : SellResult

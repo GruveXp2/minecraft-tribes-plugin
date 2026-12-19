@@ -232,19 +232,24 @@ class TribeCommand : CommandExecutor {
                             is BuyRequestResult.OwnerNotOnline -> Component.text("Cant send buy request right now, the owner is not online", YELLOW)
                         }
                     }
-                    "sell" -> { // TODO: first chunk will get sold with 100% return
+                    "sell" -> {
                         tribe ?: return Component.text("You need to create a tribe to be able to sell chunks")
 
                         if (args.size == 2) {
                             val sellInfo = Claims.getSellInfo(tribe, p.chunk)
                             return when (sellInfo) {
-                                is SellInfo.Ok -> Component.empty()
-                                    .append(Component.text("=====Selling chunk to server=====\n", RED, TextDecoration.BOLD))
-                                    .append(Component.text("Selling this chunk will return 50% of the value: "))
-                                    .append(Component.text("${sellInfo.sellValue} kr\n", GREEN))
-                                    .append(Component.text("Click here", AQUA, TextDecoration.UNDERLINED)
-                                        .clickEvent(ClickEvent.runCommand("/tribe chunk sell ${p.chunk.chunkKey}")))
-                                    .append(Component.text(" to confirm and sell the chunk"))
+                                is SellInfo.Ok -> {
+                                    val returnInfo =
+                                        if (sellInfo.isLastChunk) Component.text("Since its your last chunk, you get 100% value back: ")
+                                        else Component.text("Selling this chunk will return 50% of the value: ")
+                                    Component.empty()
+                                        .append(Component.text("=====Selling chunk to server=====\n", RED, TextDecoration.BOLD))
+                                        .append(returnInfo)
+                                        .append(Component.text("${sellInfo.sellValue} kr\n", GREEN))
+                                        .append(Component.text("Click here", AQUA, TextDecoration.UNDERLINED)
+                                            .clickEvent(ClickEvent.runCommand("/tribe chunk sell ${p.chunk.chunkKey}")))
+                                        .append(Component.text(" to confirm and sell the chunk"))
+                                }
 
                                 SellInfo.Nether -> Component.text("You cant sell chunks in the nether, they are claimed aslong as you have atlest 25% correspnding chunks in overworld", YELLOW)
                                 is SellInfo.AlreadyClaimed -> Component.text("You cant sell others chunks xd (owned by ${sellInfo.owner?.name ?: "deleted_used"})", YELLOW)
@@ -255,10 +260,8 @@ class TribeCommand : CommandExecutor {
                         val chunk = p.world.getChunkAt(chunkKey)
                         val result = Claims.sellChunk(tribe, chunk)
                         return when (result) {
-                            is SellResult.Ok -> {
-                                Component.text("Chunk sold successfully, you received ")
-                                    .append(Component.text("${result.sellValue} kr", GREEN))
-                            }
+                            is SellResult.Success -> Component.text("Chunk sold successfully, you received ")
+                                .append(Component.text("${result.sellValue} kr", GREEN))
                             SellResult.Nether -> Component.text("You cant sell chunks in the nether", RED)
                             is SellResult.AlreadyClaimed -> Component.text("This chunk is owned by ${result.owner?.name ?: "deleted_user"} and cant be sold", RED)
                             SellResult.NotClaimed -> Component.text("This chunk isnt claimed and cant be sold", RED)
