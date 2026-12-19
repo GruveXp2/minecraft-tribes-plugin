@@ -127,7 +127,7 @@ class TribeCommand : CommandExecutor {
                                     .append(Component.text(" + ${claimInfo.totalChunksCost}", GREEN))
                                     .append(Component.text(" (${claimInfo.totalChunks} total chunks)", GRAY)).appendNewline()
                                     .append(Component.text("Click here", AQUA, TextDecoration.UNDERLINED)
-                                            .clickEvent(ClickEvent.runCommand("/tribe chunk claim confirm")))
+                                            .clickEvent(ClickEvent.runCommand("/tribe chunk claim ${p.chunk.chunkKey}")))
                                     .append(Component.text(" to confirm the buy"))
                             }
 
@@ -142,31 +142,27 @@ class TribeCommand : CommandExecutor {
                                     .append(status.append(Component.text(" ($claimed/25)")))
                             }
                         }
-                        return when (val claimOper = args[2]) {
-                            "confirm" -> {
-                                val result = Claims.claimChunk(tribe, p.chunk)
-                                when (result) {
-                                    is ClaimResult.AlreadyClaimed -> Component.text("This chunk is already claimed by ")
-                                        .append(result.owner?.displayName ?: Component.text("nobody"))
+                        val chunkKey = args[2].toLongOrNull() ?: return Component.text("Invalid chunk key", RED)
+                        val chunk = Main.WORLD.getChunkAt(chunkKey)
+                        val result = Claims.claimChunk(tribe, chunk)
+                        return when (result) {
+                            is ClaimResult.AlreadyClaimed -> Component.text("This chunk is already claimed by ")
+                                .append(result.owner?.displayName ?: Component.text("nobody"))
 
-                                    is ClaimResult.CantAfford -> Component.text("Cant claim this chunk, missing ", YELLOW)
-                                        .append(Component.text("${result.missing} kr", GREEN))
+                            is ClaimResult.CantAfford -> Component.text("Cant claim this chunk, missing ", YELLOW)
+                                .append(Component.text("${result.missing} kr", GREEN))
 
-                                    is ClaimResult.Success -> Component.text("Chunk was claimed sucessfuly, cost ")
-                                        .append(Component.text("${result.cost} kr", GREEN))
+                            is ClaimResult.Success -> Component.text("Chunk was claimed sucessfuly, cost ")
+                                .append(Component.text("${result.cost} kr", GREEN))
 
-                                    is ClaimResult.NotEnoughNeighbors -> {
-                                        val color = if (result.neighbors == 0) RED else YELLOW
-                                        Component.text("Cant claim chunk, it isnt close enough to your other claims!", YELLOW)
-                                            .append(Component.text("total chunks: ${tribe.totalChunks}, neighboring claims: ", WHITE))
-                                            .append(Component.text("${result.neighbors}/${result.required}", color))
-                                    }
-
-                                    ClaimResult.WrongDimension -> Component.text("You can only claim chunks in the Overworld", YELLOW)
-                                }
+                            is ClaimResult.NotEnoughNeighbors -> {
+                                val color = if (result.neighbors == 0) RED else YELLOW
+                                Component.text("Cant claim chunk, it isnt close enough to your other claims!", YELLOW)
+                                    .append(Component.text("total chunks: ${tribe.totalChunks}, neighboring claims: ", WHITE))
+                                    .append(Component.text("${result.neighbors}/${result.required}", color))
                             }
-                            else -> Component.text("invalid command argument '$claimOper'", RED)
-                                .append(Component.text(" Must be [confirm] (will prob add more subcommands like claim info, that shows info and history of the claim)", YELLOW))
+
+                            ClaimResult.WrongDimension -> Component.text("You can only claim chunks in the Overworld", YELLOW)
                         }
                     }
                     "view" -> {
@@ -203,74 +199,68 @@ class TribeCommand : CommandExecutor {
                                         .append(Component.text("${buyInfo.newValue} kr", GREEN)).appendNewline()
                                         .append(toPayComponent).appendNewline()
                                         .append(Component.text("Click here", AQUA, TextDecoration.UNDERLINED)
-                                            .clickEvent(ClickEvent.runCommand("/tribe chunk buy confirm")))
+                                            .clickEvent(ClickEvent.runCommand("/tribe chunk buy ${p.chunk.chunkKey}")))
                                         .append(Component.text(" to confirm and send a buy request"))
                                 }
                             }
                         }
-                        return when (val claimOper = args[2]) {
-                            "confirm" -> {
-                                val result = Claims.sendBuyRequest(tribe, p.chunk)
-                                when (result) {
-                                    is BuyRequestResult.Success -> Component.text("Successfully sent buy request to ")
-                                        .append(result.owner.displayName)
+                        val chunkKey = args[2].toLongOrNull() ?: return Component.text("Invalid chunk key", RED)
+                        val chunk = Main.WORLD.getChunkAt(chunkKey)
+                        val result = Claims.sendBuyRequest(tribe, chunk)
+                        return when (result) {
+                            is BuyRequestResult.Success -> Component.text("Successfully sent buy request to ")
+                                .append(result.owner.displayName)
 
-                                    BuyRequestResult.Nether -> Component.text("You can only buy chunks in the Overworld at the moment, " +
-                                            "you can contact the server admins to make them prioritize adding it. You still have to own atleast 25% of the corresponding overworld chunks", YELLOW)
+                            BuyRequestResult.Nether -> Component.text("You can only buy chunks in the Overworld at the moment, " +
+                                    "you can contact the server admins to make them prioritize adding it. You still have to own atleast 25% of the corresponding overworld chunks", YELLOW)
 
-                                    BuyRequestResult.AlreadyOwned -> Component.text("You already own this chunk!", YELLOW)
+                            BuyRequestResult.AlreadyOwned -> Component.text("You already own this chunk!", YELLOW)
 
-                                    BuyRequestResult.NotClaimed -> Component.text("This chunk isnt owned by anyone! " +
-                                            "Run /tribe chunk claim to claim it from the server", YELLOW)
-                                    is BuyRequestResult.CantAfford -> Component.text("Claiming this chunk requires a fee as the chunkvalue increases, you are missing ", YELLOW)
-                                        .append(Component.text("${result.missing} kr", GREEN))
+                            BuyRequestResult.NotClaimed -> Component.text("This chunk isnt owned by anyone! " +
+                                    "Run /tribe chunk claim to claim it from the server", YELLOW)
+                            is BuyRequestResult.CantAfford -> Component.text("Claiming this chunk requires a fee as the chunkvalue increases, you are missing ", YELLOW)
+                                .append(Component.text("${result.missing} kr", GREEN))
 
-                                    is BuyRequestResult.NotEnoughNeighbors -> {
-                                        val color = if (result.neighbors == 0) RED else YELLOW
-                                        Component.text("Cant buy chunk, it isnt close enough to your other claims!", YELLOW)
-                                            .append(Component.text("total chunks: ${tribe.totalChunks}, neighboring claims: ", WHITE))
-                                            .append(Component.text("${result.neighbors}/${result.required}", color))
-                                    }
-
-                                    is BuyRequestResult.OwnerNotOnline -> Component.text("Cant send buy request right now, the owner is not online", YELLOW)
-                                }
+                            is BuyRequestResult.NotEnoughNeighbors -> {
+                                val color = if (result.neighbors == 0) RED else YELLOW
+                                Component.text("Cant buy chunk, it isnt close enough to your other claims!", YELLOW)
+                                    .append(Component.text("total chunks: ${tribe.totalChunks}, neighboring claims: ", WHITE))
+                                    .append(Component.text("${result.neighbors}/${result.required}", color))
                             }
-                            else -> Component.text("invalid command argument '$claimOper'", RED)
-                                .append(Component.text(" Must be [confirm] (will prob add more subcommands like claim info, that shows info and history of the claim)", YELLOW))
+
+                            is BuyRequestResult.OwnerNotOnline -> Component.text("Cant send buy request right now, the owner is not online", YELLOW)
                         }
                     }
-                    "sell" -> {
+                    "sell" -> { // TODO: first chunk will get sold with 100% return
                         tribe ?: return Component.text("You need to create a tribe to be able to sell chunks")
 
-                        val sellInfo = Claims.getSellInfo(tribe, p.chunk)
-                        if (args.size == 2) return when (sellInfo) {
-                            is SellInfo.Ok -> Component.empty()
-                                .append(Component.text("=====Selling chunk to server=====", RED, TextDecoration.BOLD))
-                                .append(Component.text("Selling this chunk will return 50% of the value: "))
-                                .append(Component.text("${sellInfo.sellValue} kr", GREEN)).appendNewline()
-                                .append(Component.text("Click here", AQUA, TextDecoration.UNDERLINED)
-                                    .clickEvent(ClickEvent.runCommand("/tribe chunk sell confirm")))
-                                .append(Component.text(" to confirm and sell the chunk (you must stand in the chunk while confirming)"))
+                        if (args.size == 2) {
+                            val sellInfo = Claims.getSellInfo(tribe, p.chunk)
+                            return when (sellInfo) {
+                                is SellInfo.Ok -> Component.empty()
+                                    .append(Component.text("=====Selling chunk to server=====", RED, TextDecoration.BOLD))
+                                    .append(Component.text("Selling this chunk will return 50% of the value: "))
+                                    .append(Component.text("${sellInfo.sellValue} kr", GREEN)).appendNewline()
+                                    .append(Component.text("Click here", AQUA, TextDecoration.UNDERLINED)
+                                        .clickEvent(ClickEvent.runCommand("/tribe chunk sell ${p.chunk.chunkKey}")))
+                                    .append(Component.text(" to confirm and sell the chunk (you must stand in the chunk while confirming)"))
 
-                            SellInfo.Nether -> Component.text("You cant sell chunks in the nether, they are claimed permanently", YELLOW)
-                            is SellInfo.AlreadyClaimed -> Component.text("You cant sell others chunks xd (owned by ${sellInfo.owner?.name ?: "deleted_used"})", YELLOW)
-                            SellInfo.NotClaimed -> Component.text("This chunk isnt claimed and cant be sold", YELLOW)
-                        }
-                        return when (val claimOper = args[2]) {
-                            "confirm" -> { //TODO check that they dont sell a chunk that would split the territory in 2
-                                val result = Claims.sellChunk(tribe, p.chunk)
-                                when (result) {
-                                    is SellResult.Ok -> {
-                                        Component.text("Chunk sold successfully, you received ")
-                                            .append(Component.text("${result.sellValue} kr", GREEN))
-                                    }
-                                    SellResult.Nether -> Component.text("You cant sell chunks in the nether, they are claimed permanently", RED)
-                                    is SellResult.AlreadyClaimed -> Component.text("This chunk is owned by ${result.owner?.name ?: "deleted_user"} and cant be sold", RED)
-                                    SellResult.NotClaimed -> Component.text("This chunk isnt claimed and cant be sold", RED)
-                                }
+                                SellInfo.Nether -> Component.text("You cant sell chunks in the nether, they are claimed permanently", YELLOW)
+                                is SellInfo.AlreadyClaimed -> Component.text("You cant sell others chunks xd (owned by ${sellInfo.owner?.name ?: "deleted_used"})", YELLOW)
+                                SellInfo.NotClaimed -> Component.text("This chunk isnt claimed and cant be sold", YELLOW)
                             }
-                            else -> Component.text("invalid command argument '$claimOper'", RED)
-                                .append(Component.text(" Must be [confirm] (will prob add more subcommands like claim info, that shows info and history of the claim)", YELLOW))
+                        }
+                        val chunkKey = args[2].toLongOrNull() ?: return Component.text("Invalid chunk key", RED)
+                        val chunk = Main.WORLD.getChunkAt(chunkKey)
+                        val result = Claims.sellChunk(tribe, chunk)
+                        return when (result) {
+                            is SellResult.Ok -> {
+                                Component.text("Chunk sold successfully, you received ")
+                                    .append(Component.text("${result.sellValue} kr", GREEN))
+                            }
+                            SellResult.Nether -> Component.text("You cant sell chunks in the nether, they are claimed permanently", RED)
+                            is SellResult.AlreadyClaimed -> Component.text("This chunk is owned by ${result.owner?.name ?: "deleted_user"} and cant be sold", RED)
+                            SellResult.NotClaimed -> Component.text("This chunk isnt claimed and cant be sold", RED)
                         }
                     }
                     "accept_offer" -> {
