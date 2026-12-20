@@ -14,7 +14,7 @@ enum class Generator(val itemModel: String, val textColor: TextColor) {
     MAGICAL("netherstar_generator", NamedTextColor.LIGHT_PURPLE),
     LEGENDARY("legendary_generator", NamedTextColor.AQUA);
 
-    val item = ItemStack(Material.NOTE_BLOCK).apply { editMeta { meta ->
+    val item = ItemStack(Material.BLAST_FURNACE).apply { editMeta { meta ->
         val modelComponent = meta.customModelDataComponent
         modelComponent.strings = listOf(itemModel)
         meta.setCustomModelDataComponent(modelComponent)
