@@ -8,6 +8,7 @@ import gruvexp.tribes.Tribes
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Bukkit
+import org.bukkit.Statistic
 import org.bukkit.command.Command
 import org.bukkit.command.CommandExecutor
 import org.bukkit.command.CommandSender
@@ -40,6 +41,8 @@ class JavaCommand : CommandExecutor {
                         }
 
                         "generators" -> Generator.entries.map { it.item }.forEach { p?.inventory?.addItem(it) }
+
+                        "insomnia" -> p?.setStatistic(Statistic.TIME_SINCE_REST, 72000)
 
                         "change_registered_balance" -> {
                             require(args.size >= 4) { "Error: not enough args! /java hack change_registered_balance <player> <amount>" }
