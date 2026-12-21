@@ -1,5 +1,8 @@
 package gruvexp.tribes
 
+import com.fasterxml.jackson.annotation.JsonCreator
+import com.fasterxml.jackson.annotation.JsonIgnore
+import com.fasterxml.jackson.annotation.JsonProperty
 import org.bukkit.Bukkit
 import org.bukkit.block.Block
 import org.bukkit.block.BlockFace
@@ -9,7 +12,23 @@ import org.bukkit.entity.EntityType
 import org.bukkit.entity.ItemDisplay
 import java.util.UUID
 
-class Generator(val block: Block, val type: GeneratorType, val displayId : UUID, private var display: ItemDisplay? = null) {
+class Generator(
+    @get:JsonIgnore val block: Block,
+    val type: GeneratorType,
+    val displayId : UUID,
+    private var display: ItemDisplay? = null
+) {
+
+    @JsonCreator
+    constructor(
+        @JsonProperty("block") blockLocation: Array<Int>,
+        @JsonProperty("type") type: GeneratorType,
+        @JsonProperty("displayId") displayId : UUID,
+    ) : this(
+        Main.WORLD.getBlockAt(blockLocation[0], blockLocation[1], blockLocation[2]),
+        type,
+        displayId
+    )
 
     fun updateBrightness() {
 
@@ -26,6 +45,10 @@ class Generator(val block: Block, val type: GeneratorType, val displayId : UUID,
 
         display.brightness = newBrightness
     }
+
+    @get:JsonProperty("block")
+    private val blockJson: Array<Int>
+        get() = arrayOf(block.x, block.y, block.z)
 
     companion object {
         fun create(block: Block, type: GeneratorType): Generator {

@@ -15,7 +15,8 @@ class Tribe(
     @JsonProperty("id") id: String,
     @JsonProperty("color") colorHex: String,
     @JsonProperty("name") var name: String,
-    @JsonProperty("playerName") var playerName: String
+    @JsonProperty("playerName") var playerName: String,
+    @JsonProperty("generators") generators: Set<Generator>? = null,
 ) {
     @JsonProperty("id")
     val id: UUID = UUID.fromString(id)
@@ -45,8 +46,8 @@ class Tribe(
             return p.inventory.contents.filterNotNull().sumOf { item -> Coin.toKromer(item) }
         }
 
-    @JsonIgnore //temporarily ignore until json format has been set up
-    val generators = mutableMapOf<Block, Generator>()
+    @get:JsonIgnore
+    val generators: MutableMap<Block, Generator> = generators?.associateBy { it.block }?.toMutableMap() ?: mutableMapOf()
 
     constructor(p: Player, name: String, color: NamedTextColor) : this(p.uniqueId.toString(), color.asHexString(), name, p.name)
 
@@ -125,4 +126,8 @@ class Tribe(
         playerName = p.name
         ItemManager.registerCoinRecipes(this)
     }
+
+    @get:JsonProperty("generators")
+    private val generatorsJson: Set<Generator>
+        get() = generators.values.toSet()
 }
