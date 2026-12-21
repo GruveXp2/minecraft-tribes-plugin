@@ -6,6 +6,7 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextColor
 import org.bukkit.Bukkit
+import org.bukkit.block.Block
 import org.bukkit.entity.Player
 import java.util.UUID
 import kotlin.math.min
@@ -43,6 +44,9 @@ class Tribe(
             val p = Bukkit.getPlayer(id) ?: return -1
             return p.inventory.contents.filterNotNull().sumOf { item -> Coin.toKromer(item) }
         }
+
+    @JsonIgnore //temporarily ignore until json format has been set up
+    val generators = mutableMapOf<Block, Generator>()
 
     constructor(p: Player, name: String, color: NamedTextColor) : this(p.uniqueId.toString(), color.asHexString(), name, p.name)
 

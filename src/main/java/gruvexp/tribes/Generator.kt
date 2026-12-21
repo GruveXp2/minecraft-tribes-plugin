@@ -1,0 +1,45 @@
+package gruvexp.tribes
+
+import org.bukkit.block.Block
+import org.bukkit.block.BlockFace
+import org.bukkit.block.data.Directional
+import org.bukkit.entity.Display
+import org.bukkit.entity.EntityType
+import org.bukkit.entity.ItemDisplay
+import java.util.UUID
+
+class Generator(val block: Block, val type: GeneratorType, val displayId : UUID, val display: ItemDisplay? = null) {
+
+    companion object {
+        fun create(block: Block, type: GeneratorType): Generator {
+            val display = block.world.spawnEntity(block.location.add(0.5, 0.5, 0.5), EntityType.ITEM_DISPLAY) as ItemDisplay
+            display.apply {
+                transformation = transformation.apply { scale.set(1.01f) }
+                itemDisplayTransform = ItemDisplay.ItemDisplayTransform.NONE
+                setItemStack(type.item)
+                setRotation((block.blockData as Directional).facing.toYaw(), 0f)
+                brightness = calculateBrightness(block)
+            }
+            return Generator(block, type, display.uniqueId, display)
+        }
+
+        private val NEIGHBOR_FACES = listOf(
+            BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST
+        )
+
+        fun calculateBrightness(block: Block): Display.Brightness {
+            val neighbors = NEIGHBOR_FACES.map { block.getRelative(it) }
+            val blockLight = neighbors.maxOf { it.lightFromBlocks.toInt() }
+            val skyLight = neighbors.maxOf { it.lightFromSky.toInt() }
+            return Display.Brightness(blockLight, skyLight)
+        }
+
+        fun BlockFace.toYaw(): Float = when (this) {
+            BlockFace.SOUTH -> 0f
+            BlockFace.WEST -> 90f
+            BlockFace.NORTH -> 180f
+            BlockFace.EAST -> -90f
+            else -> 0f
+        }
+    }
+}
