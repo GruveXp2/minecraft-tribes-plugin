@@ -46,6 +46,7 @@ class Main : JavaPlugin() {
         if (WORLD.time < 41 * 24000) {
             NetherEndCooldown().runTaskTimer(this, 0L, 24000L)
         }
+        Generator.startGenerators()
         logger.info("Tribe Plugin v$VERSION successfully loaded")
         Thread { this.startSocketServer() }.start() // start the server in a new thread to avoid blocking the main thread
     }

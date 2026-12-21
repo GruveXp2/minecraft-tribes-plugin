@@ -1,5 +1,6 @@
 package gruvexp.tribes
 
+import org.bukkit.Bukkit
 import org.bukkit.block.Block
 import org.bukkit.block.BlockFace
 import org.bukkit.block.data.Directional
@@ -8,7 +9,23 @@ import org.bukkit.entity.EntityType
 import org.bukkit.entity.ItemDisplay
 import java.util.UUID
 
-class Generator(val block: Block, val type: GeneratorType, val displayId : UUID, val display: ItemDisplay? = null) {
+class Generator(val block: Block, val type: GeneratorType, val displayId : UUID, private var display: ItemDisplay? = null) {
+
+    fun updateBrightness() {
+
+        if (display?.isValid != true) display = Bukkit.getEntity(displayId) as? ItemDisplay
+        val display = display ?: return
+
+        val neighbors = NEIGHBOR_FACES.map { block.getRelative(it) }
+        val blockLight = neighbors.maxOf { it.lightFromBlocks.toInt() }
+        val skyLight = neighbors.maxOf { it.lightFromSky.toInt() }
+
+        val currentBrightness = display.brightness
+        val newBrightness = Display.Brightness(blockLight, skyLight)
+        if (currentBrightness == newBrightness) return
+
+        display.brightness = newBrightness
+    }
 
     companion object {
         fun create(block: Block, type: GeneratorType): Generator {
@@ -18,21 +35,13 @@ class Generator(val block: Block, val type: GeneratorType, val displayId : UUID,
                 itemDisplayTransform = ItemDisplay.ItemDisplayTransform.NONE
                 setItemStack(type.item)
                 setRotation((block.blockData as Directional).facing.toYaw(), 0f)
-                brightness = calculateBrightness(block)
             }
-            return Generator(block, type, display.uniqueId, display)
+            return Generator(block, type, display.uniqueId, display).apply { updateBrightness() }
         }
 
         private val NEIGHBOR_FACES = listOf(
             BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST
         )
-
-        fun calculateBrightness(block: Block): Display.Brightness {
-            val neighbors = NEIGHBOR_FACES.map { block.getRelative(it) }
-            val blockLight = neighbors.maxOf { it.lightFromBlocks.toInt() }
-            val skyLight = neighbors.maxOf { it.lightFromSky.toInt() }
-            return Display.Brightness(blockLight, skyLight)
-        }
 
         fun BlockFace.toYaw(): Float = when (this) {
             BlockFace.SOUTH -> 0f
@@ -40,6 +49,14 @@ class Generator(val block: Block, val type: GeneratorType, val displayId : UUID,
             BlockFace.NORTH -> 180f
             BlockFace.EAST -> -90f
             else -> 0f
+        }
+
+        fun startGenerators() {
+            Bukkit.getScheduler().runTaskTimer(Main.plugin, Runnable { tickGenerators() }, 0, 10)
+        }
+
+        private fun tickGenerators() {
+            Tribes.getTribes().forEach { tribe -> tribe.generators.values.forEach { it.updateBrightness() } }
         }
     }
 }

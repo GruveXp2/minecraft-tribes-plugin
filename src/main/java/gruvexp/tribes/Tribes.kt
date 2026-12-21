@@ -17,7 +17,6 @@ object Tribes {
     // A class that might break some SOLID rules
     var friendlyFire: Boolean = false
     private var tribes = mutableMapOf<UUID, Tribe>()
-    private val tribeIds = mutableMapOf<String, Tribe>()
     var kromerPool: Int = 0
         private set
 
@@ -114,7 +113,7 @@ object Tribes {
             Claims.init(jsonData.chunkEpoch, jsonData.claims)
             Main.plugin.logger.info("Successfully loaded ${tribes.size} tribes")
         } catch (e: IOException) {
-            Main.plugin.logger.warning("Error occurred while loading JSON data:")
+            Main.plugin.logger.warning("Error occurred while loading JSON data, please close the server and fix issues:")
             e.printStackTrace()
         }
     }
