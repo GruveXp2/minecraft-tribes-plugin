@@ -1,7 +1,7 @@
 package gruvexp.tribes.commands
 
 import gruvexp.tribes.Coin
-import gruvexp.tribes.Generator
+import gruvexp.tribes.GeneratorType
 import gruvexp.tribes.ItemManager
 import gruvexp.tribes.Main
 import gruvexp.tribes.Tribes
@@ -40,7 +40,7 @@ class JavaCommand : CommandExecutor {
                                 .apply { itemStack = ItemManager.getPoolCoins(Coin.GOLD, 4) }
                         }
 
-                        "generators" -> Generator.entries.map { it.item }.forEach { p?.inventory?.addItem(it) }
+                        "generators" -> GeneratorType.entries.map { it.item }.forEach { p?.inventory?.addItem(it) }
 
                         "insomnia" -> p?.setStatistic(Statistic.TIME_SINCE_REST, 72000)
 

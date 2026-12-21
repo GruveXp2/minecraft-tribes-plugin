@@ -6,7 +6,7 @@ import net.kyori.adventure.text.format.TextColor
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 
-enum class Generator(val itemModel: String, val textColor: TextColor) {
+enum class GeneratorType(val itemModel: String, val textColor: TextColor) {
     BASIC("copper_generator", TextColor.color(216, 102, 67)),
     REFINED("gold_generator", NamedTextColor.GOLD),
     UPGRADED("diamond_generator", TextColor.color(95, 220, 205)),
@@ -21,4 +21,11 @@ enum class Generator(val itemModel: String, val textColor: TextColor) {
         meta.displayName(Component.text("${name.lowercase().let { it.replaceFirstChar{ c -> c.uppercase() } }} Generator", textColor))
     } }
         get() = field.clone()
+
+    companion object {
+        fun toType(item: ItemStack): GeneratorType? {
+            val itemModelData = item.itemMeta.customModelDataComponent.strings.getOrNull(0) ?: return null
+            return GeneratorType.entries.firstOrNull { it.itemModel == itemModelData }
+        }
+    }
 }
