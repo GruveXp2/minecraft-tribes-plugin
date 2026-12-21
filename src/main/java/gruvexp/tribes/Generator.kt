@@ -46,6 +46,11 @@ class Generator(
         display.brightness = newBrightness
     }
 
+    fun breakBlock() {
+        display?.remove()
+        block.world.dropItem(block.location, type.item)
+    }
+
     @get:JsonProperty("block")
     private val blockJson: Array<Int>
         get() = arrayOf(block.x, block.y, block.z)

@@ -8,6 +8,7 @@ import org.bukkit.block.data.type.SculkShrieker
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockPlaceEvent
+import org.bukkit.event.block.BlockBreakEvent
 
 class BlockInteractListener : Listener {
     @EventHandler
@@ -21,6 +22,16 @@ class BlockInteractListener : Listener {
             val generatorType = GeneratorType.toType(e.itemInHand) ?: return
             val generator = Generator.create(e.block, generatorType)
             tribe.generators[e.block] = generator
+        }
+    }
+
+    @EventHandler
+    fun onBlockBreak(e: BlockBreakEvent) {
+        if (e.block.type == Material.BLAST_FURNACE) {
+
+            val generator = Tribes.getTribes().firstNotNullOfOrNull() { it.generators[e.block] } ?: return
+            generator.breakBlock()
+            e.isDropItems = false
         }
     }
 }
