@@ -29,7 +29,7 @@ class BlockInteractListener : Listener {
     fun onBlockBreak(e: BlockBreakEvent) {
         if (e.block.type == Material.BLAST_FURNACE) {
 
-            val generator = Tribes.getTribes().firstNotNullOfOrNull() { it.generators[e.block] } ?: return
+            val generator = Tribes.getTribes().firstNotNullOfOrNull() { it.generators.remove(e.block) } ?: return
             generator.breakBlock()
             e.isDropItems = false
         }
