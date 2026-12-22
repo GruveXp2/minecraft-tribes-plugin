@@ -7,8 +7,11 @@ import org.bukkit.Material
 import org.bukkit.block.data.type.SculkShrieker
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
-import org.bukkit.event.block.BlockPlaceEvent
+import org.bukkit.event.block.Action
 import org.bukkit.event.block.BlockBreakEvent
+import org.bukkit.event.block.BlockPlaceEvent
+import org.bukkit.event.player.PlayerInteractEvent
+import org.bukkit.inventory.EquipmentSlot
 
 class BlockInteractListener : Listener {
     @EventHandler
@@ -33,5 +36,19 @@ class BlockInteractListener : Listener {
             generator.breakBlock()
             e.isDropItems = false
         }
+    }
+
+    @EventHandler
+    fun onRightClickBlock(e: PlayerInteractEvent) {
+        if (e.action != Action.RIGHT_CLICK_BLOCK) return
+        if (e.hand != EquipmentSlot.HAND) return
+
+        val block = e.clickedBlock ?: return
+        if (block.type != Material.BLAST_FURNACE) return
+        if (e.player.isSneaking && e.item != null) return
+
+        val generator = Tribes.getTribes().firstNotNullOfOrNull { it.generators[block] } ?: return
+        e.isCancelled = true
+        generator.onInteract(e.player)
     }
 }

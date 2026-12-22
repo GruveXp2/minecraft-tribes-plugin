@@ -32,6 +32,7 @@ class Main : JavaPlugin() {
         server.pluginManager.registerEvents(ItemListener(), this)
         server.pluginManager.registerEvents(BlockInteractListener(), this)
         server.pluginManager.registerEvents(RightClickEntityListener(), this)
+        server.pluginManager.registerEvents(MenuListener(), this)
         getCommand("tribe")!!.setExecutor(TribeCommand())
         getCommand("tribe")!!.tabCompleter = TribeTabCompletion()
         getCommand("java")!!.setExecutor(JavaCommand())

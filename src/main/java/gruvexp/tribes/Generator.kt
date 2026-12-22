@@ -3,6 +3,7 @@ package gruvexp.tribes
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonProperty
+import gruvexp.tribes.menu.menus.GeneratorMenu
 import org.bukkit.Bukkit
 import org.bukkit.block.Block
 import org.bukkit.block.BlockFace
@@ -10,6 +11,7 @@ import org.bukkit.block.data.Directional
 import org.bukkit.entity.Display
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.ItemDisplay
+import org.bukkit.entity.Player
 import java.util.UUID
 
 class Generator(
@@ -21,6 +23,7 @@ class Generator(
 ) {
 
     private var display: ItemDisplay? = null
+    private val menu = GeneratorMenu(type.displayName)
 
     @JsonCreator
     constructor(
@@ -56,6 +59,10 @@ class Generator(
     fun breakBlock() {
         display?.remove()
         block.world.dropItem(block.location, type.item)
+    }
+
+    fun onInteract(p: Player) {
+        menu.open(p)
     }
 
     @get:JsonProperty("block")
