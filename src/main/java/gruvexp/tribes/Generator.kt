@@ -16,18 +16,25 @@ class Generator(
     @get:JsonIgnore val block: Block,
     val type: GeneratorType,
     val displayId : UUID,
-    private var display: ItemDisplay? = null
+    @JsonProperty("copperNuggets") private var copperNuggets: Int,
+    @JsonProperty("kromer") private var kromer: Int = 0,
 ) {
+
+    private var display: ItemDisplay? = null
 
     @JsonCreator
     constructor(
         @JsonProperty("block") blockLocation: Array<Int>,
         @JsonProperty("type") type: GeneratorType,
         @JsonProperty("displayId") displayId : UUID,
+        @JsonProperty("copperNuggets") copperNuggets : Int,
+        @JsonProperty("kromer") kromer : Int,
     ) : this(
         Main.WORLD.getBlockAt(blockLocation[0], blockLocation[1], blockLocation[2]),
         type,
-        displayId
+        displayId,
+        copperNuggets,
+        kromer,
     )
 
     fun updateBrightness() {
@@ -64,7 +71,7 @@ class Generator(
                 setItemStack(type.item)
                 setRotation((block.blockData as Directional).facing.toYaw(), 0f)
             }
-            return Generator(block, type, display.uniqueId, display).apply { updateBrightness() }
+            return Generator(block, type, display.uniqueId, 0).apply { updateBrightness() }
         }
 
         private val NEIGHBOR_FACES = listOf(
