@@ -10,8 +10,12 @@ import org.bukkit.event.Listener
 import org.bukkit.event.block.Action
 import org.bukkit.event.block.BlockBreakEvent
 import org.bukkit.event.block.BlockPlaceEvent
+import org.bukkit.event.inventory.InventoryOpenEvent
+import org.bukkit.event.inventory.PrepareAnvilEvent
 import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.inventory.EquipmentSlot
+import org.bukkit.inventory.view.AnvilView
+
 
 class BlockInteractListener : Listener {
     @EventHandler
@@ -50,5 +54,16 @@ class BlockInteractListener : Listener {
         val generator = Tribes.getTribes().firstNotNullOfOrNull { it.generators[block] } ?: return
         e.isCancelled = true
         generator.onInteract(e.player)
+    }
+
+    // remove too expensive and make price cap 39
+    @EventHandler
+    fun onAnvilOpen(e: InventoryOpenEvent) {
+        (e.view as? AnvilView)?.maximumRepairCost = Int.MAX_VALUE
+    }
+
+    @EventHandler
+    fun onPrepareAnvil(e: PrepareAnvilEvent) {
+        if (e.view.repairCost > 39) e.view.repairCost = 39
     }
 }
