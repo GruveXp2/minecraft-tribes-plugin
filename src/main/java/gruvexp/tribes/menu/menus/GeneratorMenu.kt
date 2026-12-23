@@ -1,5 +1,7 @@
 package gruvexp.tribes.menu.menus
 
+import gruvexp.tribes.Coin
+import gruvexp.tribes.ItemManager
 import gruvexp.tribes.menu.Menu
 import net.kyori.adventure.text.Component
 import org.bukkit.Material
@@ -7,6 +9,8 @@ import org.bukkit.event.inventory.InventoryAction
 import org.bukkit.event.inventory.InventoryClickEvent
 
 class GeneratorMenu(menuName: Component) : Menu(menuName, 1) {
+
+    var progressPx = 0
 
     init {
         inventory.setItem(0, makeItem("generator_gui", Component.empty()))
@@ -33,6 +37,24 @@ class GeneratorMenu(menuName: Component) : Menu(menuName, 1) {
                 else -> {}
             }
         }
+    }
+
+    fun setProgress(progress: Double) {
+        val newPx = (progress * 72).toInt()
+        if (newPx == progressPx) return
+        progressPx = newPx
+
+        for (i in 0..3) {
+            val slotPx = (newPx - 18 * i).coerceIn(0, 18)
+            val arrowType = if ( i == 3) "arrow_head_" else "arrow_line_"
+            val item = makeItem("$arrowType$slotPx", Component.empty())
+            inventory.setItem(2 + i, item)
+        }
+    }
+
+    fun addOutputKromers(amount: Int) {
+        inventory.getItem(OUTPUT_SLOT)?.apply { this.amount += amount }
+            ?: run { inventory.setItem(OUTPUT_SLOT, ItemManager.getPoolCoins(Coin.COPPER, amount)) }
     }
 
     companion object {

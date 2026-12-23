@@ -18,8 +18,9 @@ class Generator(
     @get:JsonIgnore val block: Block,
     val type: GeneratorType,
     val displayId : UUID,
-    @JsonProperty("copperNuggets") private var copperNuggets: Int,
-    @JsonProperty("kromer") private var kromer: Int = 0,
+    @JsonProperty("progress") private var progress: Double = 0.0,
+    @JsonProperty("copperNuggets") private var copperNuggets: Int = 0,
+    @JsonProperty("kromer") private var kromer: Int = 0, //TODO: save the kromers in the menu inventory here whens erver closes
 ) {
 
     private var display: ItemDisplay? = null
@@ -30,12 +31,14 @@ class Generator(
         @JsonProperty("block") blockLocation: Array<Int>,
         @JsonProperty("type") type: GeneratorType,
         @JsonProperty("displayId") displayId : UUID,
+        @JsonProperty("progress") progress: Double,
         @JsonProperty("copperNuggets") copperNuggets : Int,
         @JsonProperty("kromer") kromer : Int,
     ) : this(
         Main.WORLD.getBlockAt(blockLocation[0], blockLocation[1], blockLocation[2]),
         type,
         displayId,
+        progress,
         copperNuggets,
         kromer,
     )
@@ -54,6 +57,20 @@ class Generator(
         if (currentBrightness == newBrightness) return
 
         display.brightness = newBrightness
+    }
+
+    fun progress() {
+        progress += TICK_RATE.toDouble()/GENERATION_TIME
+        if (progress >= 1) {
+            progress -= 1
+            menu.addOutputKromers(1)
+        }
+        menu.setProgress(progress)
+    }
+
+    fun tick() {
+        updateBrightness()
+        progress()
     }
 
     fun breakBlock() {
@@ -78,12 +95,15 @@ class Generator(
                 setItemStack(type.item)
                 setRotation((block.blockData as Directional).facing.toYaw(), 0f)
             }
-            return Generator(block, type, display.uniqueId, 0).apply { updateBrightness() }
+            return Generator(block, type, display.uniqueId).apply { updateBrightness() }
         }
 
         private val NEIGHBOR_FACES = listOf(
             BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST
         )
+
+        const val GENERATION_TIME = 36 * 2 //temporary very high speed to see it go quickly
+        const val TICK_RATE = 1
 
         fun BlockFace.toYaw(): Float = when (this) {
             BlockFace.SOUTH -> 0f
@@ -94,11 +114,11 @@ class Generator(
         }
 
         fun startGenerators() {
-            Bukkit.getScheduler().runTaskTimer(Main.plugin, Runnable { tickGenerators() }, 0, 10)
+            Bukkit.getScheduler().runTaskTimer(Main.plugin, Runnable { tickGenerators() }, 0, TICK_RATE.toLong())
         }
 
         private fun tickGenerators() {
-            Tribes.getTribes().forEach { tribe -> tribe.generators.values.forEach { it.updateBrightness() } }
+            Tribes.getTribes().forEach { tribe -> tribe.generators.values.forEach { it.tick() } }
         }
     }
 }
