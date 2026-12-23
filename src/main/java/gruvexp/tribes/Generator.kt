@@ -18,9 +18,9 @@ class Generator(
     @get:JsonIgnore val block: Block,
     val type: GeneratorType,
     val displayId : UUID,
-    @JsonProperty("progress") private var progress: Double = 0.0,
+    @JsonProperty("progressPoints") private var progressPoints: Int = 0,
     @JsonProperty("copperNuggets") private var copperNuggets: Int = 0,
-    @JsonProperty("kromer") private var kromer: Int = 0, //TODO: save the kromers in the menu inventory here whens erver closes
+    @JsonProperty("kromer") private var kromer: Int = 0, //TODO: save the kromers in the menu inventory here when server closes
 ) {
 
     private var display: ItemDisplay? = null
@@ -31,14 +31,14 @@ class Generator(
         @JsonProperty("block") blockLocation: Array<Int>,
         @JsonProperty("type") type: GeneratorType,
         @JsonProperty("displayId") displayId : UUID,
-        @JsonProperty("progress") progress: Double,
+        @JsonProperty("progressPoints") progressPoints: Int,
         @JsonProperty("copperNuggets") copperNuggets : Int,
         @JsonProperty("kromer") kromer : Int,
     ) : this(
         Main.WORLD.getBlockAt(blockLocation[0], blockLocation[1], blockLocation[2]),
         type,
         displayId,
-        progress,
+        progressPoints,
         copperNuggets,
         kromer,
     )
@@ -60,12 +60,12 @@ class Generator(
     }
 
     fun progress() {
-        progress += TICK_RATE.toDouble()/GENERATION_TIME
-        if (progress >= 1) {
-            progress -= 1
+        progressPoints += TICK_RATE * POINTS_PER_TICK
+        if (progressPoints >= GENERATION_TIME * POINTS_PER_TICK) {
+            progressPoints -= GENERATION_TIME * POINTS_PER_TICK
             menu.addOutputKromers(1)
         }
-        menu.setProgress(progress)
+        menu.setProgress(progressPoints.toDouble() / (GENERATION_TIME * POINTS_PER_TICK))
     }
 
     fun tick() {
@@ -102,8 +102,9 @@ class Generator(
             BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST
         )
 
-        const val GENERATION_TIME = 36 * 2 //temporary very high speed to see it go quickly
+        const val GENERATION_TIME = 72 //20 * 60 * 20 // 20min
         const val TICK_RATE = 1
+        const val POINTS_PER_TICK = 1080 // = 2³3³5
 
         fun BlockFace.toYaw(): Float = when (this) {
             BlockFace.SOUTH -> 0f
