@@ -52,6 +52,18 @@ class GeneratorMenu(menuName: Component) : Menu(menuName, 1) {
         }
     }
 
+    fun pullCopper(): Int {
+        val inputItem = inventory.getItem(INPUT_SLOT) ?: return 0
+        val type = inputItem.type
+        inputItem.amount -= 1
+        return when (type) {
+            Material.COPPER_NUGGET -> 1
+            Material.COPPER_INGOT -> 9
+            Material.COPPER_BLOCK -> 81
+            else -> error("illegal item in input: $type")
+        }
+    }
+
     fun addOutputKromers(amount: Int) {
         inventory.getItem(OUTPUT_SLOT)?.apply { this.amount += amount }
             ?: run { inventory.setItem(OUTPUT_SLOT, ItemManager.getPoolCoins(Coin.COPPER, amount)) }

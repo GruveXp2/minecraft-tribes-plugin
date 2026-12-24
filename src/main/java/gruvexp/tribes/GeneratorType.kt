@@ -7,13 +7,13 @@ import net.kyori.adventure.text.format.TextColor
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 
-enum class GeneratorType(val itemModel: String, textColor: TextColor) {
-    BASIC("copper_generator", TextColor.color(216, 102, 67)),
-    REFINED("gold_generator", NamedTextColor.GOLD),
-    UPGRADED("diamond_generator", TextColor.color(95, 220, 205)),
-    ADVANCED("netherite_generator", TextColor.color(195, 105, 90)),
-    MAGICAL("netherstar_generator", NamedTextColor.LIGHT_PURPLE),
-    LEGENDARY("legendary_generator", NamedTextColor.AQUA);
+enum class GeneratorType(val pointsPerTick: Int, val pointsPerNugget: Int, val itemModel: String, textColor: TextColor) {
+    BASIC(336, 1_008_000, "copper_generator", TextColor.color(216, 102, 67)),
+    REFINED(672, 806_400, "gold_generator", NamedTextColor.GOLD),
+    UPGRADED(924, 672_000, "diamond_generator", TextColor.color(95, 220, 205)),
+    ADVANCED(1512, 576_000, "netherite_generator", TextColor.color(195, 105, 90)),
+    MAGICAL(2016, 504_000, "netherstar_generator", NamedTextColor.LIGHT_PURPLE),
+    LEGENDARY(2940, 448_000, "legendary_generator", NamedTextColor.AQUA);
 
     val displayName: TextComponent = Component.text("${name.lowercase().let { it.replaceFirstChar{ c -> c.uppercase() } }} Generator", textColor)
 

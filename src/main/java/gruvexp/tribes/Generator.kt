@@ -13,6 +13,7 @@ import org.bukkit.entity.EntityType
 import org.bukkit.entity.ItemDisplay
 import org.bukkit.entity.Player
 import java.util.UUID
+import kotlin.math.min
 
 class Generator(
     @get:JsonIgnore val block: Block,
@@ -20,6 +21,7 @@ class Generator(
     val displayId : UUID,
     @JsonProperty("progressPoints") private var progressPoints: Int = 0,
     @JsonProperty("copperNuggets") private var copperNuggets: Int = 0,
+    @JsonProperty("copperPointsBuffer") private var copperPointsBuffer: Int = 0,
     @JsonProperty("kromer") private var kromer: Int = 0, //TODO: save the kromers in the menu inventory here when server closes
 ) {
 
@@ -33,6 +35,7 @@ class Generator(
         @JsonProperty("displayId") displayId : UUID,
         @JsonProperty("progressPoints") progressPoints: Int,
         @JsonProperty("copperNuggets") copperNuggets : Int,
+        @JsonProperty("copperPointsBuffer") copperPointsBuffer : Int,
         @JsonProperty("kromer") kromer : Int,
     ) : this(
         Main.WORLD.getBlockAt(blockLocation[0], blockLocation[1], blockLocation[2]),
@@ -40,6 +43,7 @@ class Generator(
         displayId,
         progressPoints,
         copperNuggets,
+        copperPointsBuffer,
         kromer,
     )
 
@@ -60,12 +64,22 @@ class Generator(
     }
 
     fun progress() {
-        progressPoints += TICK_RATE * POINTS_PER_TICK
-        if (progressPoints >= GENERATION_TIME * POINTS_PER_TICK) {
-            progressPoints -= GENERATION_TIME * POINTS_PER_TICK
+        if (copperPointsBuffer < TICK_RATE * type.pointsPerTick) tryPullCopper() // temp 100x speed 4 testing
+
+        val toBeAdded = min(TICK_RATE * type.pointsPerTick, copperPointsBuffer)
+
+        progressPoints += toBeAdded
+        copperPointsBuffer -= toBeAdded
+        if (progressPoints >= POINTS_PER_KROMER) {
+            progressPoints -= POINTS_PER_KROMER
             menu.addOutputKromers(1)
         }
-        menu.setProgress(progressPoints.toDouble() / (GENERATION_TIME * POINTS_PER_TICK))
+        menu.setProgress(progressPoints.toDouble() / POINTS_PER_KROMER)
+    }
+
+    fun tryPullCopper() {
+        val pulled = menu.pullCopper()
+        copperPointsBuffer += pulled * type.pointsPerNugget
     }
 
     fun tick() {
@@ -102,9 +116,8 @@ class Generator(
             BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST
         )
 
-        const val GENERATION_TIME = 72 //20 * 60 * 20 // 20min
+        const val POINTS_PER_KROMER =  4_032_000
         const val TICK_RATE = 1
-        const val POINTS_PER_TICK = 1080 // = 2³3³5
 
         fun BlockFace.toYaw(): Float = when (this) {
             BlockFace.SOUTH -> 0f
