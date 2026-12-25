@@ -133,7 +133,7 @@ object Claims {
 
     fun calcTotalChunksPrice(tribe: Tribe): Int {
         return when (getTotalChunks(tribe)) {
-            in 1..4 -> 0
+            in 0..4 -> 0
             in 5..9 -> 10
             in 10..14 -> 12
             in 15..24 -> 15
