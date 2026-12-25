@@ -83,7 +83,7 @@ class Generator(
     }
 
     fun tick() {
-        updateBrightness()
+        if (tick % 10 == 0) updateBrightness()
         progress()
     }
 
@@ -119,6 +119,8 @@ class Generator(
         const val POINTS_PER_KROMER =  4_032_000
         const val TICK_RATE = 1
 
+        private var tick = 0
+
         fun BlockFace.toYaw(): Float = when (this) {
             BlockFace.SOUTH -> 0f
             BlockFace.WEST -> 90f
@@ -132,6 +134,7 @@ class Generator(
         }
 
         private fun tickGenerators() {
+            tick++
             Tribes.getTribes().forEach { tribe -> tribe.generators.values.forEach { it.tick() } }
         }
     }
