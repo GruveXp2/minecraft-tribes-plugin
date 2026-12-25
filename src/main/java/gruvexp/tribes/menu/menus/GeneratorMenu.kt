@@ -21,6 +21,10 @@ class GeneratorMenu(menuName: Component) : Menu(menuName, 1) {
     }
 
     override fun handleMenu(e: InventoryClickEvent) {
+        if (e.clickedInventory != inventory && e.action == InventoryAction.MOVE_TO_OTHER_INVENTORY) {
+            if (e.currentItem?.type !in ALLOWED_INPUT) e.isCancelled = true
+            return
+        }
         when (e.slot) {
             INPUT_SLOT -> { // taking/placing copper from input
                 when (e.action) {
