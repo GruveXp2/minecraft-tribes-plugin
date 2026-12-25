@@ -325,15 +325,11 @@ class TribeCommand : CommandExecutor {
                 val color = args.getOrNull(1)?.lowercase()?.let {
                     NamedTextColor.NAMES.value(it)
                 } ?: WHITE
-                if (args.size > 2) {
-                    val displayName = args.drop(2).joinToString(" ")
-                    Tribes.addTribe(p, Tribe(p, displayName, color))
-                    Bukkit.broadcast(Component.text("New tribe created: $displayName", GREEN))
-                } else {
-                    val displayName = "${p.name}'s tribe"
-                    Tribes.addTribe(p, Tribe(p, displayName, color))
-                    Bukkit.broadcast(Component.text("New tribe created: $displayName", GREEN))
-                }
+                val displayName = if (args.size > 2) args.drop(2).joinToString(" ") else p.name
+                val tribe = Tribe(p, displayName, color)
+                Tribes.addTribe(p, tribe)
+                Bukkit.broadcast(Component.text("New tribe created: ", GREEN).append(tribe.displayName))
+
                 p.displayName(Component.text(p.name, color))
                 return Component.empty()
             }
