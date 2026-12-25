@@ -29,6 +29,7 @@ object Tribes {
                 .append(Component.text("/tribe chunk claim", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
                     .clickEvent(ClickEvent.runCommand("/tribe chunk claim")))
         )
+        Claims.enableChunkVisualization(p)
     }
 
     fun getTribe(p: Player): Tribe? {
