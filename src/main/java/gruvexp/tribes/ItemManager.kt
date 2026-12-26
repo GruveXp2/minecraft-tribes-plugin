@@ -51,14 +51,14 @@ object ItemManager { // items and recipes
         return item
     }
 
-    fun registerCoinItems(tribe: Tribe) { // only when new player joins
+    fun registerCoinItems(tribe: Tribe) {
         if (playerCoins.containsKey(tribe)) return
 
         playerCoins[tribe] = Coin.entries
             .associateWith { it.getItem(tribe) }
     }
 
-    fun registerCoinRecipes(tribe: Tribe) { // recipes with coins
+    fun registerCoinRecipes(tribe: Tribe) {
         if (tribesThatRegisteredRecipes.contains(tribe)) return
 
         val coins = playerCoins.getValue(tribe)

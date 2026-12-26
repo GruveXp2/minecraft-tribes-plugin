@@ -101,7 +101,7 @@ class TribeCommand : CommandExecutor {
                 return Component.text("Success")
             }
 
-            "version" -> return Component.text("Plugin was last updated " + Main.VERSION)
+            "version" -> return Component.text("Plugin was last updated " + Main.LAST_UPDATED)
             else -> return Component.text("'$oper' is not a valid operation!", RED)
         }
     }

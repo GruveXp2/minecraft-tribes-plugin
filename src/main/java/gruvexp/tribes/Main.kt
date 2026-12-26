@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit
 class Main : JavaPlugin() {
     /**
      * **Hoi**<br></br>
-     * Welcome to my java plugin, this plugin is used for my SPM
+     * Welcome to my java plugin, this plugin is used for our SMP
      * 
      * It has custom blocks (like coin generators), a coin currency system, each player is a tribe that can claim chunks, and more
      */
@@ -46,14 +46,13 @@ class Main : JavaPlugin() {
             Companion.dataPath = "${Secrets.SERVER_PATH}$TESTWORLD_NAME\\plugin data\\tribes.json"
             Bukkit.getWorld(TESTWORLD_NAME) ?: error("Neither '$WORLD_NAME' or '$TESTWORLD_NAME' could be loaded")
         }
-        loadData() // loading json data
-        registerCoinItems() // register coin items for all members from the json file
+        loadData()
+        registerCoinItems()
         if (WORLD.time < 41 * 24000) {
             NetherEndCooldown().runTaskTimer(this, 0L, 24000L)
         }
         Generator.startGenerators()
-        logger.info("Tribe Plugin v$VERSION successfully loaded")
-        Thread { this.startSocketServer() }.start() // start the server in a new thread to avoid blocking the main thread
+        Thread { this.startSocketServer() }.start() // async comms with discord bot etc
     }
 
     override fun onDisable() {
@@ -73,7 +72,7 @@ class Main : JavaPlugin() {
                                     if (command == null || command.trim { it <= ' ' }.isEmpty()) return
                                     if (command.startsWith("@")) { // a request to the plugin to perform something
                                         if (command == "@ping") { // the discord bot pinged the plugin
-                                            output.write("TribesInfinity: ${Bukkit.getOnlinePlayers().size} online") // return info about the server (how many players online etc)
+                                            output.write("TribesInfinity: ${Bukkit.getOnlinePlayers().size} online") // response
                                             output.newLine()
                                             output.flush()
                                         }
@@ -83,7 +82,6 @@ class Main : JavaPlugin() {
                                             this,
                                             Runnable { // schedule the command execution on the main thread
                                                 try {
-                                                    // execute the command on the server console
                                                     val console = Bukkit.getServer().consoleSender
                                                     val result = executeCommand(console, command)
 
@@ -102,7 +100,7 @@ class Main : JavaPlugin() {
                                                 }
                                             })
 
-                                        try { // if the server lags so much it takes over a second to run the command, then it will quit waiting
+                                        try { // if the server lags so much it takes over a second to run the command, quit waiting
                                             latch.await(1, TimeUnit.SECONDS)
                                         } catch (e: InterruptedException) {
                                             logger.severe("Waiting for task completion interrupted: ${e.message}")
@@ -152,7 +150,7 @@ class Main : JavaPlugin() {
         const val TESTWORLD_NAME: String = "Tribes test server"
         const val WORLD_NAME: String = "Tribes"
         private const val PORT = 25566 // port used to communicate with the discord bot
-        const val VERSION: String = "2024.08.19"
+        const val LAST_UPDATED: String = "December 2026"
         var dataPath: String = "${Secrets.SERVER_PATH}$WORLD_NAME\\plugin data\\tribes.json"
         var gruveXp: Player? = null
     }
