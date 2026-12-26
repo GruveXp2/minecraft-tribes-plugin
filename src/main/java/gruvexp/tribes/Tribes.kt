@@ -26,8 +26,8 @@ object Tribes {
         p.sendMessage(
             Component.text("Here are 8 starter coins! You can use them to claim your first chunk\n")
                 .append(Component.text("To claim a chunk, run "))
-                .append(Component.text("/tribe chunk claim", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
-                    .clickEvent(ClickEvent.runCommand("/tribe chunk claim")))
+                .append(Component.text("/chunk claim", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
+                    .clickEvent(ClickEvent.runCommand("/chunk claim")))
         )
         Claims.enableChunkVisualization(p)
     }
@@ -104,9 +104,7 @@ object Tribes {
         val mapper = ObjectMapper()
         try {
             val file = File(Main.dataPath)
-            val jsonData = mapper.readValue(file, object : TypeReference<JsonData>() {
-                // JsonData er wrapper class, som wrapper alle variablene i en class så går jackson fortere og lettere
-            })
+            val jsonData = mapper.readValue(file, object : TypeReference<JsonData>() {})
             kromerPool = jsonData.kromerPool
             friendlyFire = jsonData.friendlyFire()
             tribes = jsonData.tribes.associateBy { it.id }.toMutableMap()
@@ -114,7 +112,7 @@ object Tribes {
             Claims.init(jsonData.chunkEpoch, jsonData.claims)
             Main.plugin.logger.info("Successfully loaded ${tribes.size} tribes")
         } catch (e: IOException) {
-            Main.plugin.logger.warning("Error occurred while loading JSON data, please close the server and fix issues:")
+            Main.plugin.logger.warning("Error occurred while loading JSON data, please close the server and fix issues: ")
             e.printStackTrace()
         }
     }

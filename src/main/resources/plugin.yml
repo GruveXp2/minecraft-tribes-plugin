@@ -4,8 +4,11 @@ main: gruvexp.tribes.Main
 api-version: 1.21
 commands:
   tribe:
-    description: this command does stuff
-    usage: /tribe [stats | register | kick | reset]
+    description: main command
+    usage: /tribe [create | stats]
+  chunk:
+    description: used for claims/chunk related actions
+    usage: /chunk [claim | view | buy | sell]
   java:
     description: this command is used when you click on links in text
-    usage: this command is not to be used directly
+    usage: this command shouldnt be used directly

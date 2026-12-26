@@ -3,6 +3,8 @@ package gruvexp.tribes
 import gruvexp.tribes.ItemManager.registerCoinItems
 import gruvexp.tribes.Tribes.loadData
 import gruvexp.tribes.Tribes.saveData
+import gruvexp.tribes.commands.ChunkCommand
+import gruvexp.tribes.commands.ChunkTabCompletion
 import gruvexp.tribes.commands.JavaCommand
 import gruvexp.tribes.commands.TribeCommand
 import gruvexp.tribes.commands.TribeTabCompletion
@@ -35,6 +37,8 @@ class Main : JavaPlugin() {
         server.pluginManager.registerEvents(MenuListener(), this)
         getCommand("tribe")!!.setExecutor(TribeCommand())
         getCommand("tribe")!!.tabCompleter = TribeTabCompletion()
+        getCommand("chunk")!!.setExecutor(ChunkCommand())
+        getCommand("chunk")!!.tabCompleter = ChunkTabCompletion()
         getCommand("java")!!.setExecutor(JavaCommand())
         plugin = this
         WORLD = Bukkit.getWorld(WORLD_NAME) ?: run {

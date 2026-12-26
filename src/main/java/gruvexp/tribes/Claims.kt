@@ -216,10 +216,10 @@ object Claims {
                 .append(Component.text("${newValue / 2} kr", NamedTextColor.GREEN))
                 .append(Component.text(" (you get 100% of the value back)\n", NamedTextColor.GRAY))
                 .append(Component.text("[DECLINE]", NamedTextColor.RED, TextDecoration.BOLD, TextDecoration.UNDERLINED)
-                    .clickEvent(ClickEvent.runCommand("/tribe chunk decline_offer ${tribe.id} $chunkKey")))
+                    .clickEvent(ClickEvent.runCommand("/chunk decline_offer ${tribe.id} $chunkKey")))
                 .append(Component.text("                    "))
                 .append(Component.text("[ACCEPT]", NamedTextColor.GREEN, TextDecoration.BOLD, TextDecoration.UNDERLINED)
-                    .clickEvent(ClickEvent.runCommand("/tribe chunk accept_offer ${tribe.id} $chunkKey")))
+                    .clickEvent(ClickEvent.runCommand("/chunk accept_offer ${tribe.id} $chunkKey")))
         )
 
         return BuyRequestResult.Success(owner)
