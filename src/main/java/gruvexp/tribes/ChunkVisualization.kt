@@ -9,6 +9,7 @@ import org.bukkit.scheduler.BukkitRunnable
 
 class ChunkVisualization(val p: Player) : BukkitRunnable() {
     var playerChunk = p.location.chunk
+    private var lastLocation = p.location
 
     // borders between 2 chunks, that can be dynamically changed the radius these get put in etc
     val xPlanes = mutableMapOf<Chunk, ChunkPlane>() // normal to x, along z
@@ -22,11 +23,14 @@ class ChunkVisualization(val p: Player) : BukkitRunnable() {
     }
 
     fun update() { // called every 2s
-        playerChunk = p.location.chunk
+        if (lastLocation.world != p.location.world) lastLocation = p.location
+
+        val velocity = p.location.subtract(lastLocation)
+        playerChunk = p.location.apply { add(velocity) }.chunk
         playerOriginY = p.location.blockY - 16
-        //                                                                                                                                                   ||
+        //                                                                                                                                                     ||
         val updatedXChunks = (-1..1).flatMap { z -> (0..1).mapNotNull { x -> // middle and top&bottom chunk, each sideplane:             like this: ||
-            if (Claims.getClaim(playerChunk.x + x, playerChunk.z + z)?.tribeId != Claims.getClaim(playerChunk.x + x - 1, playerChunk.z + z)?.tribeId) // ||
+            if (Claims.getClaim(playerChunk.x + x, playerChunk.z + z)?.tribeId != Claims.getClaim(playerChunk.x + x - 1, playerChunk.z + z)?.tribeId) //   ||
                 playerChunk.getRelative(x, z) else null
         } }
         val updatedZChunks = (-1..1).flatMap { x -> (0..1).mapNotNull { z -> // middle and left&right chunk, each top&bottom (like this: = = =)
@@ -45,6 +49,8 @@ class ChunkVisualization(val p: Player) : BukkitRunnable() {
         tick++
         tick()
         if (tick % 40 == 0) update()
+        if (tick % 20 == 0)
+            lastLocation = p.location
     }
 
     private fun Chunk.getRelative(x: Int, z: Int): Chunk {
