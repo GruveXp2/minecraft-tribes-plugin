@@ -23,7 +23,7 @@ class ChunkVisualization(val p: Player) : BukkitRunnable() {
 
     fun update() { // called every 2s
         playerChunk = p.location.chunk
-        playerOriginY = p.location.blockY - 8
+        playerOriginY = p.location.blockY - 16
         //                                                                                                                                                   ||
         val updatedXChunks = (-1..1).flatMap { z -> (0..1).mapNotNull { x -> // middle and top&bottom chunk, each sideplane:             like this: ||
             if (Claims.getClaim(playerChunk.x + x, playerChunk.z + z)?.tribeId != Claims.getClaim(playerChunk.x + x - 1, playerChunk.z + z)?.tribeId) // ||
@@ -82,8 +82,8 @@ class ChunkVisualization(val p: Player) : BukkitRunnable() {
             val originX = chunk.x * 16 + if (!isPositive && !goesAlongX) - 1 else 0
             val originZ = chunk.z * 16 + if (!isPositive && goesAlongX) - 1 else 0
 
-            val horizontalLines = Array(16) { IntArray(16) }
-            val verticalLines = Array(16) { IntArray(16) }
+            val horizontalLines = Array(24) { IntArray(16) }
+            val verticalLines = Array(24) { IntArray(16) }
 
             fun update() {
                 val relevantClaim = Claims.getClaim(relevantChunk)
