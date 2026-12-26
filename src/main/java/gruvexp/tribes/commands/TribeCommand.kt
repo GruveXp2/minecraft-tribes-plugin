@@ -59,7 +59,8 @@ class TribeCommand : CommandExecutor {
 
                     tribes.forEach { tribe ->
                         it.append(tribe.displayName)
-                        it.append(Component.text(" (${tribe.playerName}): "))
+                        if (tribe.name != tribe.playerName) it.append(Component.text("(${tribe.playerName})", GRAY))
+                        it.append(Component.text(": "))
                         it.append(Component.text("${tribe.kromerBalance} kr", GREEN))
                         it.append(Component.text(", territory: "))
                         it.append(Component.text("${tribe.totalChunks} chunks\n", AQUA))
@@ -70,7 +71,7 @@ class TribeCommand : CommandExecutor {
             "create", "init" -> { // create <color> <displayName>
                 if (args.size == 2) return Component.text("you need to specify an id for your tribe\n", RED)
                     .append(Component.text("Usage: ", WHITE))
-                    .append(Component.text("/tribe create <tribe-id> <color?> <display-name>", GREEN))
+                    .append(Component.text("/tribe create <tribe-id> <color?> <display-name?>", GREEN))
 
                 if (p == null) return Component.text("tribes must be created ingame", YELLOW)
 
