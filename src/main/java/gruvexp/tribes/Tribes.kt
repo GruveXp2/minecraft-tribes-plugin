@@ -22,12 +22,12 @@ object Tribes {
 
     fun addTribe(p: Player, tribe: Tribe) {
         tribes[p.uniqueId] = tribe
-        receiveKromersFromPool(tribe, 8)
-        p.sendMessage(
-            Component.text("Here are 8 starter coins! You can use them to claim your first chunk\n")
-                .append(Component.text("To claim a chunk, run "))
-                .append(Component.text("/chunk claim", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
-                    .clickEvent(ClickEvent.runCommand("/chunk claim")))
+        p.sendMessage(Component.empty()
+            .append(Component.text("Successfuly created tribe\n", NamedTextColor.GREEN, TextDecoration.BOLD))
+            .append(Component.text("Here are some helpful commands:\n"))
+            .append(Component.text("- To claim a chunk, run "))
+            .append(Component.text("/chunk claim", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
+                .clickEvent(ClickEvent.runCommand("/chunk claim")))
         )
         Claims.enableChunkVisualization(p)
     }
